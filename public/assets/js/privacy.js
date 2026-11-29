@@ -40,6 +40,7 @@
       ['Kontak dan perubahan', ['Pertanyaan privasi: hubungi kantor AICT-TL (Aldeia Manu-mata, Bidau Santana, Dili · +670 7725 2675 · ict.org.tl). Jika kebijakan ini berubah, kami akan meminta persetujuan Anda kembali.']],
     ] },
   };
+  document.documentElement.classList.remove('loading'); // boot.js locks scrolling for the home-page loader; this page has none
   let lang = 'tet';
   try { const s = localStorage.getItem('lang'); if (D[s]) lang = s; } catch { /* ignore */ }
   const q = new URLSearchParams(location.search).get('lang'); if (D[q]) lang = q;

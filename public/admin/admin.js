@@ -24,7 +24,7 @@
     return el;
   }
   const icon = (n) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); const u = document.createElementNS(NS, 'use'); u.setAttribute('href', '#a-' + n); s.append(u); return s; };
-  const btn = (label, cls, onclick, ic) => h('button', { class: 'btn ' + cls, type: 'button', onclick }, ic ? icon(ic) : null, label);
+  const btn = (label, cls, onclick, ic) => h('button', { class: 'btn ' + cls, type: 'button', onclick, ...(!label && ic === 'trash' ? { 'aria-label': 'Delete', title: 'Delete' } : {}) }, ic ? icon(ic) : null, label);
   const pick = (o) => (o && (o.tet || o.pt || o.en || o.id)) || '';
   const fmt = (s) => { if (!s) return '—'; const d = new Date(s.replace(' ', 'T') + 'Z'); return isNaN(d) ? s : d.toLocaleString(I18N.locale, { dateStyle: 'medium', timeStyle: 'short' }); };
   const fmtD = (s) => { if (!s) return '—'; const d = new Date(s.replace(' ', 'T') + 'Z'); return isNaN(d) ? s : d.toLocaleDateString(I18N.locale, { dateStyle: 'medium' }); };
@@ -52,7 +52,8 @@
   const dlg = $('#dlg');
   function openDialog(title, body, { footer, wide } = {}) {
     const x = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Close', onclick: () => dlg.close() }, icon('x'));
-    $('#dlgIn').replaceChildren(h('div', { class: 'dlg-h' }, h('h2', { text: title }), x), body, footer || null);
+    // (replaceChildren(null) would insert the text "null")
+    $('#dlgIn').replaceChildren(...[h('div', { class: 'dlg-h' }, h('h2', { id: 'dlgTitle', text: title }), x), body, footer].filter(Boolean));
     dlg.style.width = wide ? 'min(860px, calc(100% - 24px))' : '';
     if (!dlg.open) dlg.showModal();
     return dlg;
@@ -81,9 +82,9 @@
       el.value = vals[l];
       el.hidden = idx !== 0;
       inputs[l] = el;
-      const b = h('button', { type: 'button', role: 'tab', class: idx === 0 ? 'on' : '', text: name, onclick: () => {
+      const b = h('button', { type: 'button', role: 'tab', 'aria-selected': idx === 0 ? 'true' : 'false', class: idx === 0 ? 'on' : '', text: name, onclick: () => {
         LANGS.forEach(([k]) => { inputs[k].hidden = k !== l; });
-        [...tabs.children].forEach((c) => c.classList.toggle('on', c === b));
+        [...tabs.children].forEach((c) => { c.classList.toggle('on', c === b); c.setAttribute('aria-selected', String(c === b)); });
         inputs[l].focus();
       } });
       const mark = () => b.classList.toggle('filled', !!el.value.trim());
@@ -179,7 +180,7 @@
     title: 'Dashboard', perm: 'dashboard.view',
     async render(root) {
       const s = await api('/admin/stats');
-      const k = (label, value, sub) => h('div', { class: 'card kpi' }, h('small', { text: label }), h('b', { text: String(value) }), h('span', { text: sub || '' }));
+      const k = (label, value, sub) => h('div', { class: 'card kpi' }, h('small', { text: label }), h('b', { translate: 'no', text: String(value) }), h('span', { text: sub || '' }));
       const kpis = h('div', { class: 'kpis' });
       if (s.applications) kpis.append(k('Pending applications', s.applications.pending, `${s.applications.approved} approved · ${s.applications.rejected} rejected`));
       if (s.messages) kpis.append(k('Unread messages', s.messages.unread, `${s.messages.total} total`));
@@ -207,9 +208,9 @@
       }
       const side = h('div', {});
       if (s.recentApplications) side.append(h('div', { class: 'card pad', style: 'margin-bottom:1.2rem' }, h('h2', { text: 'Latest applications' }),
-        s.recentApplications.length ? h('ul', { class: 'list' }, s.recentApplications.map((a) => h('li', {}, h('a', { href: '#/applications', text: a.name }), badge(a.status, a.status === 'approved' ? 'ok' : a.status === 'rejected' ? 'bad' : 'warn')))) : h('p', { class: 'muted', text: 'No applications yet.' })));
+        s.recentApplications.length ? h('ul', { class: 'list' }, s.recentApplications.map((a) => h('li', {}, h('a', { href: '#/applications', translate: 'no', text: a.name }), badge(a.status, a.status === 'approved' ? 'ok' : a.status === 'rejected' ? 'bad' : 'warn')))) : h('p', { class: 'muted', text: 'No applications yet.' })));
       if (s.recentMessages) side.append(h('div', { class: 'card pad' }, h('h2', { text: 'Latest messages' }),
-        s.recentMessages.length ? h('ul', { class: 'list' }, s.recentMessages.map((m) => h('li', {}, h('a', { href: '#/messages', text: m.subject || m.name }), h('span', { class: 'sub', text: fmtD(m.created_at) })))) : h('p', { class: 'muted', text: 'No messages yet.' })));
+        s.recentMessages.length ? h('ul', { class: 'list' }, s.recentMessages.map((m) => h('li', {}, h('a', { href: '#/messages', translate: 'no', text: m.subject || m.name }), h('span', { class: 'sub', text: fmtD(m.created_at) })))) : h('p', { class: 'muted', text: 'No messages yet.' })));
       grid.append(side);
       root.append(grid);
     },
@@ -246,7 +247,7 @@
     key: 'news', title: 'News', perm: 'news',
     columns: [
       { label: '', render: (r) => thumbCell(r.image) },
-      { label: 'Title', render: (r) => h('div', {}, h('b', { text: pick(r.title) }), h('div', { class: 'sub', text: '/' + r.slug })) },
+      { label: 'Title', render: (r) => h('div', {}, h('b', { translate: 'no', text: pick(r.title) }), h('div', { class: 'sub', translate: 'no', text: '/' + r.slug })) },
       { label: 'Status', render: (r) => badge(r.status, r.status === 'published' ? 'ok' : 'warn') },
       { label: 'Published', render: (r) => fmtD(r.published_at) },
     ],
@@ -272,7 +273,7 @@
     key: 'programs', title: 'Programs', perm: 'programs', sortHint: 'Ordered by "Sort order"',
     columns: [
       { label: '#', render: (r) => String(r.sort_order) },
-      { label: 'Program', render: (r) => h('div', {}, h('b', { text: pick(r.title) }), h('div', { class: 'sub', text: pick(r.description).slice(0, 90) })) },
+      { label: 'Program', render: (r) => h('div', {}, h('b', { text: pick(r.title) }), h('div', { class: 'sub', text: pick(r.description).slice(0, 90) })) }, // seeded programs have dictionary entries on purpose
       { label: 'Icon', render: (r) => r.icon },
       { label: 'Visible', render: (r) => badge(r.active ? 'Yes' : 'Hidden', r.active ? 'ok' : '') },
     ],
@@ -295,7 +296,7 @@
     key: 'team', title: 'Organs & Team', perm: 'team',
     columns: [
       { label: '', render: (r) => thumbCell(r.photo) },
-      { label: 'Name', render: (r) => h('div', {}, h('b', { text: r.name }), h('div', { class: 'sub', text: pick(r.position) })) },
+      { label: 'Name', render: (r) => h('div', {}, h('b', { translate: 'no', text: r.name }), h('div', { class: 'sub', translate: 'no', text: pick(r.position) })) },
       { label: 'Organ', render: (r) => (ORGANS.find((o) => o[0] === r.organ) || [])[1] || r.organ },
       { label: '#', render: (r) => String(r.sort_order) },
       { label: 'Visible', render: (r) => badge(r.active ? 'Yes' : 'Hidden', r.active ? 'ok' : '') },
@@ -318,7 +319,7 @@
     key: 'partners', title: 'Partners', perm: 'partners',
     columns: [
       { label: '', render: (r) => thumbCell(r.logo) },
-      { label: 'Name', render: (r) => h('div', {}, h('b', { text: r.name }), h('div', { class: 'sub', text: r.url })) },
+      { label: 'Name', render: (r) => h('div', {}, h('b', { translate: 'no', text: r.name }), h('div', { class: 'sub', translate: 'no', text: r.url })) },
       { label: '#', render: (r) => String(r.sort_order) },
       { label: 'Visible', render: (r) => badge(r.active ? 'Yes' : 'Hidden', r.active ? 'ok' : '') },
     ],
@@ -341,7 +342,7 @@
     key: 'events', title: 'Events', perm: 'events', sortHint: 'Newest first · times are Dili time (UTC+9)',
     columns: [
       { label: '', render: (r) => thumbCell(r.image) },
-      { label: 'Event', render: (r) => h('div', {}, h('b', { text: pick(r.title) }), h('div', { class: 'sub', text: r.location || '—' })) },
+      { label: 'Event', render: (r) => h('div', {}, h('b', { translate: 'no', text: pick(r.title) }), h('div', { class: 'sub', translate: 'no', text: r.location || '—' })) },
       { label: 'Starts', render: (r) => fmtEv(r.starts_at) },
       { label: 'Status', render: (r) => badge(r.status, r.status === 'published' ? 'ok' : 'warn') },
       { label: 'Registered', render: (r) => (r.registration_open ? `${r.registered}${r.capacity ? ' / ' + r.capacity : ''}` : 'Closed') },
@@ -374,7 +375,7 @@
         h('p', { class: 'muted', text: (event.capacity ? `${confirmed} confirmed of ${event.capacity} places · ${rows.length - confirmed} cancelled` : `${confirmed} confirmed · ${rows.length - confirmed} cancelled`) }),
         can('registrations.manage') ? toolbar(h('span', { class: 'sp' }), h('a', { class: 'btn', href: `/api/admin/events/${ev.id}/registrations.csv`, download: '' }, icon('upload'), 'Export CSV')) : null,
         card(table([
-          { label: 'Person', render: (r) => h('div', {}, h('b', { text: r.name }), h('div', { class: 'sub', text: r.email + (r.organization ? ' · ' + r.organization : '') })) },
+          { label: 'Person', render: (r) => h('div', {}, h('b', { translate: 'no', text: r.name }), h('div', { class: 'sub', translate: 'no', text: r.email + (r.organization ? ' · ' + r.organization : '') })) },
           { label: 'Phone', render: (r) => r.phone || '—' },
           { label: 'Status', render: (r) => badge(r.status, r.status === 'confirmed' ? 'ok' : '') },
           { label: 'Registered', render: (r) => fmt(r.created_at) },
@@ -394,7 +395,7 @@
     key: 'documents', title: 'Documents', perm: 'documents', sortHint: 'Ordered by "Sort order"',
     columns: [
       { label: '#', render: (r) => String(r.sort_order) },
-      { label: 'Document', render: (r) => h('div', {}, h('b', { text: pick(r.title) }), h('div', { class: 'sub', text: `${r.filename} · ${fmtBytes(r.size)}` })) },
+      { label: 'Document', render: (r) => h('div', {}, h('b', { translate: 'no', text: pick(r.title) }), h('div', { class: 'sub', text: `${r.filename} · ${fmtBytes(r.size)}` })) },
       { label: 'Category', render: (r) => (DOC_CATS.find((c) => c[0] === r.category) || [])[1] || r.category },
       { label: 'Status', render: (r) => badge(r.status, r.status === 'published' ? 'ok' : 'warn') },
       { label: 'Downloads', render: (r) => String(r.downloads) },
@@ -426,8 +427,8 @@
       const load = async () => {
         const rows = await api('/admin/messages');
         holder.replaceChildren(card(table([
-          { label: 'From', render: (r) => h('div', {}, h('b', { text: r.name }), h('div', { class: 'sub', text: r.email })) },
-          { label: 'Subject', render: (r) => r.subject || '(no subject)' },
+          { label: 'From', render: (r) => h('div', {}, h('b', { translate: 'no', text: r.name }), h('div', { class: 'sub', translate: 'no', text: r.email })) },
+          { label: 'Subject', render: (r) => (r.subject ? h('span', { translate: 'no', text: r.subject }) : '(no subject)') },
           { label: 'Language', render: (r) => r.lang.toUpperCase() },
           { label: 'Received', render: (r) => fmt(r.created_at) },
           { label: '', act: true, render: (r) => h('span', {}, btn('Open', 'sm', () => open(r), 'mail'),
@@ -435,8 +436,8 @@
         ], rows, { rowClass: (r) => (r.is_read ? '' : 'unread') })));
       };
       const open = guard(async (r) => {
-        const body = h('div', {}, h('dl', { class: 'kv' }, h('dt', { text: 'Name' }), h('dd', { text: r.name }), h('dt', { text: 'Email' }), h('dd', {}, h('a', { href: 'mailto:' + r.email, text: r.email })), h('dt', { text: 'Subject' }), h('dd', { text: r.subject || '—' }), h('dt', { text: 'Received' }), h('dd', { text: fmt(r.created_at) })),
-          h('div', { class: 'bodytxt', text: r.message }));
+        const body = h('div', {}, h('dl', { class: 'kv' }, h('dt', { text: 'Name' }), h('dd', { translate: 'no', text: r.name }), h('dt', { text: 'Email' }), h('dd', {}, h('a', { href: 'mailto:' + r.email, text: r.email })), h('dt', { text: 'Subject' }), h('dd', { translate: 'no', text: r.subject || '—' }), h('dt', { text: 'Received' }), h('dd', { text: fmt(r.created_at) })),
+          h('div', { class: 'bodytxt', translate: 'no', text: r.message }));
         openDialog('Message', body, { footer: h('div', { class: 'dlg-f' }, h('a', { class: 'btn primary', href: 'mailto:' + encodeURIComponent(r.email).replace('%40', '@') + '?subject=' + encodeURIComponent('Re: ' + (r.subject || '')), text: 'Reply by email' }), btn('Close', '', closeDialog)) });
         if (!r.is_read && can('messages.manage')) { await api('/admin/messages/' + r.id, { method: 'PATCH', body: { is_read: true } }); load(); refreshBadges(); }
       });
@@ -454,7 +455,7 @@
       const load = async () => {
         const rows = await api('/admin/applications');
         holder.replaceChildren(card(table([
-          { label: 'Applicant', render: (r) => h('div', {}, h('b', { text: r.name }), h('div', { class: 'sub', text: r.email + (r.organization ? ' · ' + r.organization : '') })) },
+          { label: 'Applicant', render: (r) => h('div', {}, h('b', { translate: 'no', text: r.name }), h('div', { class: 'sub', translate: 'no', text: r.email + (r.organization ? ' · ' + r.organization : '') })) },
           { label: 'Category', render: (r) => (r.category === 'honorario' ? 'Honorary' : 'Full member') },
           { label: 'Status', render: (r) => badge(r.status, kind[r.status]) },
           { label: 'Received', render: (r) => fmt(r.created_at) },
@@ -466,12 +467,12 @@
         const note = textareaField('Internal note (optional)', r.note || '', 3);
         const setStatus = guard(async (status) => { await api('/admin/applications/' + r.id, { method: 'PATCH', body: { status, note: note.get() } }); toast(`Application ${status}`); closeDialog(); load(); refreshBadges(); });
         const body = h('div', {}, h('dl', { class: 'kv' },
-          h('dt', { text: 'Name' }), h('dd', { text: r.name }), h('dt', { text: 'Email' }), h('dd', {}, h('a', { href: 'mailto:' + r.email, text: r.email })),
-          h('dt', { text: 'Phone' }), h('dd', { text: r.phone || '—' }), h('dt', { text: 'Organization' }), h('dd', { text: r.organization || '—' }),
+          h('dt', { text: 'Name' }), h('dd', { translate: 'no', text: r.name }), h('dt', { text: 'Email' }), h('dd', {}, h('a', { href: 'mailto:' + r.email, text: r.email })),
+          h('dt', { text: 'Phone' }), h('dd', { translate: 'no', text: r.phone || '—' }), h('dt', { text: 'Organization' }), h('dd', { translate: 'no', text: r.organization || '—' }),
           h('dt', { text: 'Category' }), h('dd', { text: r.category === 'honorario' ? 'Honorary member' : 'Full member' }),
           h('dt', { text: 'Status' }), h('dd', {}, badge(r.status, kind[r.status])),
-          h('dt', { text: 'Reviewed by' }), h('dd', { text: r.reviewer || '—' })),
-          h('span', { class: 'lbl', text: 'Motivation' }), h('div', { class: 'bodytxt', text: r.motivation }), note.el);
+          h('dt', { text: 'Reviewed by' }), h('dd', { translate: 'no', text: r.reviewer || '—' })),
+          h('span', { class: 'lbl', text: 'Motivation' }), h('div', { class: 'bodytxt', translate: 'no', text: r.motivation }), note.el);
         openDialog('Application', body, { footer: h('div', { class: 'dlg-f' }, btn('Close', '', closeDialog),
           can('applications.review') ? [btn('Reject', 'danger', () => setStatus('rejected')), btn('Approve', 'primary', () => setStatus('approved'), 'apps')] : null) });
       };
@@ -489,7 +490,7 @@
       const load = async () => {
         const rows = await api('/admin/users');
         holder.replaceChildren(card(table([
-          { label: 'User', render: (r) => h('div', {}, h('b', { text: r.name }), h('div', { class: 'sub', text: r.email })) },
+          { label: 'User', render: (r) => h('div', {}, h('b', { translate: 'no', text: r.name }), h('div', { class: 'sub', translate: 'no', text: r.email })) },
           { label: 'Role', render: (r) => badge(r.role_name) },
           { label: 'Status', render: (r) => badge(r.active ? 'Active' : 'Disabled', r.active ? 'ok' : 'bad') },
           { label: 'Last login', render: (r) => fmt(r.last_login) },
@@ -501,13 +502,14 @@
         const f = {
           name: textField('Full name', row?.name, { required: true, max: 120 }),
           email: textField('Email', row?.email, { type: 'email', required: true }),
-          role_id: selectField('Role', roles.map((r) => [r.id, r.name]), row?.role_id),
+          ...(roles.length ? { role_id: selectField('Role', roles.map((r) => [r.id, r.name]), row?.role_id) } : {}), // no roles.read: the role stays as it is
           password: textField(row ? 'Reset password (leave blank to keep)' : 'Initial password', '', { type: 'password', help: 'Min 10 chars, letters + numbers. The user must change it at first sign-in.' }),
           ...(row ? { active: checkField('Account active', row.active) } : {}),
         };
-        if (row && row.id === state.user.id) { f.role_id.input.disabled = true; }
+        if (row && row.id === state.user.id && f.role_id) { f.role_id.input.disabled = true; }
         formDialog(row ? 'Edit user' : 'New user', f, async (v) => {
-          const body = { ...v, role_id: Number(v.role_id) };
+          const body = { ...v };
+          if (v.role_id != null) body.role_id = Number(v.role_id);
           if (row && !body.password) delete body.password;
           if (row && row.id === state.user.id) delete body.role_id;
           await api(row ? '/admin/users/' + row.id : '/admin/users', { method: row ? 'PUT' : 'POST', body });
@@ -527,7 +529,7 @@
       const [roles, perms] = await Promise.all([api('/admin/roles'), api('/admin/permissions')]);
       const groups = [...new Set(perms.map((p) => p.grp))];
       const isSuper = state.user.role === 'super_admin';
-      let sel = roles[0];
+      let sel = roles.find((r) => r.id === views.roles.keep) || roles[0]; // stay on the same role after a save/reload
       const list = h('div', { class: 'card role-list' });
       const detail = h('div', { class: 'card pad' });
 
@@ -535,7 +537,7 @@
         h('b', {}, r.name, h('span', { class: 'sub', text: r.user_count === 1 ? `${r.user_count} user` : `${r.user_count} users` })), h('small', { text: r.description || (r.is_system ? 'System role' : 'Custom role') }))));
 
       const drawDetail = () => {
-        const locked = sel.key === 'super_admin' || !can('roles.manage') || (!isSuper && sel.id === state.user.role_id);
+        const locked = sel.key === 'super_admin' || !can('roles.manage') || (!isSuper && sel.key === state.user.role);
         const boxes = {};
         const nameIn = h('input', { type: 'text', value: sel.name, disabled: locked || !!sel.is_system, maxlength: 60 });
         const descIn = h('input', { type: 'text', value: sel.description || '', disabled: locked, maxlength: 200 });
@@ -562,7 +564,7 @@
           ...body, msg, actions);
       };
 
-      views.roles.reload = () => { root.replaceChildren(); views.roles.render(root).catch((e) => toast(e.message, true)); };
+      views.roles.reload = () => { views.roles.keep = sel.id; root.replaceChildren(); views.roles.render(root).catch((e) => toast(e.message, true)); };
       root.append(toolbar(h('span', { class: 'sp' }), can('roles.manage') ? btn('New role', 'primary', () => {
         const f = { name: textField('Role name', '', { required: true, max: 60 }), description: textField('Description', '', { max: 200 }) };
         formDialog('New role', f, async (v) => { await api('/admin/roles', { method: 'POST', body: { ...v, permissions: [] } }); toast('Role created — now tick its permissions'); views.roles.reload(); });
@@ -614,7 +616,7 @@
           { label: 'User', render: (r) => r.user_email || '—' },
           { label: 'Action', render: (r) => badge(r.action, r.action.includes('failed') ? 'bad' : r.action.includes('delete') ? 'warn' : '') },
           { label: 'Entity', render: (r) => (r.entity ? `${r.entity}${r.entity_id ? ' #' + r.entity_id : ''}` : '') },
-          { label: 'Detail', render: (r) => r.detail },
+          { label: 'Detail', render: (r) => h('span', { translate: 'no', text: r.detail }) },
           { label: 'IP', render: (r) => r.ip },
         ], shown)));
       };
@@ -638,7 +640,7 @@
         catch (err) { msg.textContent = err.message; msg.classList.add('err'); }
       });
       root.append(h('div', { style: 'max-width:520px;display:grid;gap:1.2rem' },
-        h('div', { class: 'card pad' }, h('h2', { text: 'Profile' }), h('dl', { class: 'kv' }, h('dt', { text: 'Name' }), h('dd', { text: u.name }), h('dt', { text: 'Email' }), h('dd', { text: u.email }), h('dt', { text: 'Role' }), h('dd', {}, badge(u.roleName)), h('dt', { text: 'Permissions' }), h('dd', { text: `${u.permissions.length} granted` }))),
+        h('div', { class: 'card pad' }, h('h2', { text: 'Profile' }), h('dl', { class: 'kv' }, h('dt', { text: 'Name' }), h('dd', { translate: 'no', text: u.name }), h('dt', { text: 'Email' }), h('dd', { translate: 'no', text: u.email }), h('dt', { text: 'Role' }), h('dd', {}, badge(u.roleName)), h('dt', { text: 'Permissions' }), h('dd', { text: `${u.permissions.length} granted` }))),
         h('div', { class: 'card pad' }, h('h2', { text: 'Change password' }), form)));
     },
   };
@@ -675,19 +677,22 @@
   async function route() {
     if (!state.user) return;
     let key = location.hash.replace(/^#\//, '') || 'dashboard';
-    let v = views[key];
+    let v = Object.hasOwn(views, key) ? views[key] : null;
     if (!v || (v.perm && !can(v.perm))) { key = 'dashboard'; v = views.dashboard; if (!can('dashboard.view')) { key = 'profile'; v = views.profile; } }
     document.querySelectorAll('#sideNav a').forEach((a) => a.classList.toggle('active', a.dataset.view === key));
     $('#pageTitle').textContent = v.title;
     document.title = `${v.title} · AICT-TL Admin`;
     $('#app').classList.remove('nav-open');
-    const root = $('#view');
-    root.replaceChildren();
+    // fresh container per navigation: a slow render from an earlier route can only write into its own, detached, view
+    const root = h('section', { id: 'view', class: 'view', tabindex: '-1' });
+    $('#view').replaceWith(root);
     try { await v.render(root); } catch (e) { root.replaceChildren(h('div', { class: 'card empty', text: e.message })); }
   }
 
   function showAuth(mode) {
     state.user = mode === 'password' ? state.user : null;
+    closeDialog(); // a modal left open would sit on top of (and block) the sign-in form
+    if (mode === 'login') $('#view').replaceChildren();
     $('#app').hidden = true; $('#auth').hidden = false;
     $('#loginForm').hidden = mode !== 'login'; $('#pwForm').hidden = mode !== 'password';
     $('#authTitle').textContent = mode === 'login' ? 'Admin sign in' : 'Set a new password';
@@ -704,29 +709,34 @@
 
   $('#loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const msg = $('#loginMsg'); msg.textContent = '';
+    const msg = $('#loginMsg'), sb = $('button[type=submit]', e.target);
+    if (sb.disabled) return;
+    msg.textContent = ''; sb.disabled = true;
     const fd = Object.fromEntries(new FormData(e.target));
     try {
       const { user } = await api('/auth/login', { method: 'POST', body: fd });
       e.target.reset();
       if (user.mustChangePassword) { state.user = user; showAuth('password'); } else enterApp(user);
-    } catch (err) { msg.textContent = err.message; }
+    } catch (err) { msg.textContent = err.message; } finally { sb.disabled = false; }
   });
   $('#pwForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const msg = $('#pwMsg'); msg.textContent = '';
+    const msg = $('#pwMsg'), sb = $('button[type=submit]', e.target);
+    if (sb.disabled) return;
+    msg.textContent = ''; sb.disabled = true;
     try {
       await api('/auth/password', { method: 'POST', body: Object.fromEntries(new FormData(e.target)) });
       e.target.reset();
       const { user } = await api('/auth/me');
       enterApp(user);
       toast('Password updated');
-    } catch (err) { msg.textContent = err.message; }
+    } catch (err) { msg.textContent = err.message; } finally { sb.disabled = false; }
   });
   $('#logoutBtn').addEventListener('click', async () => { try { await api('/auth/logout', { method: 'POST' }); } catch { /* ignore */ } state.user = null; location.hash = ''; showAuth('login'); });
   $('#userBtn').addEventListener('click', () => { location.hash = '#/profile'; });
   $('#menuBtn').addEventListener('click', () => $('#app').classList.toggle('nav-open'));
   $('#scrim').addEventListener('click', () => $('#app').classList.remove('nav-open'));
+  $('#sideNav').addEventListener('click', (e) => { if (e.target.closest('a')) $('#app').classList.remove('nav-open'); }); // also when the link points at the current view
   $('#themeBtn').addEventListener('click', () => {
     const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);

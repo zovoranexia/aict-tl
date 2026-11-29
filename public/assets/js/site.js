@@ -50,6 +50,9 @@
     s.append(u);
     return s;
   }
+  /** Only http(s) links from CMS data are rendered as hrefs (blocks javascript:/data: URLs even if the server check is bypassed). */
+  const safeUrl = (u) => (typeof u === 'string' && /^https?:\/\//i.test(u.trim()) ? u.trim() : null);
+  const decode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
   const fmtDate = (s) => {
     if (!s) return '';
     const d = new Date(s.replace(' ', 'T') + (s.includes('T') || s.includes('Z') ? '' : 'Z'));
@@ -61,8 +64,11 @@
      ========================================================= */
   async function loadDict(l) {
     if (dicts[l]) return;
-    const r = await fetch(`/assets/i18n/${l}.json`);
-    dicts[l] = await r.json();
+    try {
+      const r = await fetch(`/assets/i18n/${l}.json`);
+      if (!r.ok) throw new Error(String(r.status));
+      dicts[l] = await r.json();
+    } catch { /* offline / bad file: fall back to the other language rather than leaving the loader stuck */ }
   }
   function applyI18n() {
     document.documentElement.lang = state.lang;
@@ -72,14 +78,17 @@
     $$('[data-i18n-aria]').forEach((el) => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
     $$('#lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
   }
+  let langSeq = 0;
   async function setLang(l, { persist = true } = {}) {
     if (!LANGS.includes(l)) l = 'tet';
+    const seq = ++langSeq;
     await Promise.all([loadDict('tet'), loadDict(l)]);
+    if (seq !== langSeq) return; // a newer language click won the race
     state.lang = l;
     if (persist) store.set('lang', l);
     applyI18n();
     renderDynamic();
-    if (location.hash.startsWith('#news/')) openNewsFromHash(true);
+    if (modal.open && location.hash.startsWith('#news/')) openNewsFromHash(true);
     if (evModal.open && currentEvent) fillEvent(currentEvent);
   }
 
@@ -89,14 +98,13 @@
   function renderDynamic() {
     const c = state.content;
     if (!c) return;
-    renderPrograms(c.programs);
-    renderNews(c.news);
-    renderTeam(c.team);
-    renderPartners(c.partners);
-    renderEvents(c.events || []);
-    renderDocuments(c.documents || []);
-    renderContact(c.settings);
-    renderPortal(c.settings);
+    // one bad record must not blank the rest of the page (or leave .reveal content invisible)
+    const steps = [
+      () => renderPrograms(c.programs || []), () => renderNews(c.news || []), () => renderTeam(c.team || []),
+      () => renderPartners(c.partners || []), () => renderEvents(c.events || []), () => renderDocuments(c.documents || []),
+      () => renderContact(c.settings || {}), () => renderPortal(c.settings || {}),
+    ];
+    for (const step of steps) { try { step(); } catch (err) { console.error(err); } }
     initReveal();
   }
 
@@ -146,7 +154,7 @@
   function renderPartners(list) {
     $('#partnerRow').replaceChildren(...list.map((p) => {
       const inner = p.logo ? h('img', { src: p.logo, alt: p.name, loading: 'lazy' }) : document.createTextNode(p.name);
-      return h('li', {}, p.url ? h('a', { href: p.url, target: '_blank', rel: 'noopener noreferrer', title: p.name }, inner) : h('span', {}, inner));
+      return h('li', {}, safeUrl(p.url) ? h('a', { href: safeUrl(p.url), target: '_blank', rel: 'noopener noreferrer', title: p.name }, inner) : h('span', {}, inner));
     }));
     $('#partners').hidden = list.length === 0;
   }
@@ -154,7 +162,7 @@
   /** Membership application lives in the separate Member Portal app; the URL is set in Admin → Site settings. */
   function renderPortal(s) {
     const a = $('#portalBtn');
-    if (s.portal_url && /^https?:\/\//.test(s.portal_url)) { a.href = s.portal_url; $('#portalCard').hidden = false; }
+    if (safeUrl(s.portal_url)) { a.href = safeUrl(s.portal_url); $('#portalCard').hidden = false; }
     else $('#portalCard').hidden = true;
   }
 
@@ -166,10 +174,10 @@
     const phones = (s.phones || '').split(',').map((x) => x.trim()).filter(Boolean);
     if (phones.length) items.push(row('phone', t('contact.phone'), ...phones.flatMap((p, i) => [i ? ' · ' : '', h('a', { href: 'tel:' + p.replace(/[^+\d]/g, ''), text: p })])));
     if (s.email) items.push(row('mail', t('contact.email'), h('a', { href: 'mailto:' + s.email, text: s.email })));
-    if (s.website) items.push(row('globe', t('contact.web'), h('a', { href: s.website, target: '_blank', rel: 'noopener noreferrer', text: s.website.replace(/^https?:\/\//, '') })));
+    if (safeUrl(s.website)) items.push(row('globe', t('contact.web'), h('a', { href: safeUrl(s.website), target: '_blank', rel: 'noopener noreferrer', text: safeUrl(s.website).replace(/^https?:\/\//i, '') })));
     $('#contactList').replaceChildren(...items);
     const soc = [['facebook', 'fb'], ['instagram', 'ig'], ['linkedin', 'in'], ['youtube', 'yt']]
-      .filter(([k]) => s[k]).map(([k, ic]) => h('li', {}, h('a', { href: s[k], target: '_blank', rel: 'noopener noreferrer', 'aria-label': k }, icon(ic))));
+      .filter(([k]) => safeUrl(s[k])).map(([k, ic]) => h('li', {}, h('a', { href: safeUrl(s[k]), target: '_blank', rel: 'noopener noreferrer', 'aria-label': k }, icon(ic))));
     $('#socialList').replaceChildren(...soc);
     // footer: the same details, so the bottom of the page is never an empty strip
     const fc = [];
@@ -178,7 +186,7 @@
     if (s.email) fc.push(h('li', {}, icon('mail'), h('a', { href: 'mailto:' + s.email, text: s.email })));
     $('#footContact').replaceChildren(...fc);
     $('#footSocial').replaceChildren(...[['facebook', 'fb'], ['instagram', 'ig'], ['linkedin', 'in'], ['youtube', 'yt']]
-      .filter(([k]) => s[k]).map(([k, ic]) => h('li', {}, h('a', { href: s[k], target: '_blank', rel: 'noopener noreferrer', 'aria-label': k }, icon(ic)))));
+      .filter(([k]) => safeUrl(s[k])).map(([k, ic]) => h('li', {}, h('a', { href: safeUrl(s[k]), target: '_blank', rel: 'noopener noreferrer', 'aria-label': k }, icon(ic)))));
   }
 
 
@@ -190,7 +198,7 @@
   /** Event times are Dili wall-clock strings ('YYYY-MM-DDTHH:MM'); format them as UTC so the visitor's time zone never shifts them. */
   const dt = (s) => { const [d, tm = '00:00'] = s.split('T'); const [y, m, da] = d.split('-').map(Number); const [h, mi] = tm.split(':').map(Number); return new Date(Date.UTC(y, m - 1, da, h, mi)); };
   const evDay = (s, o) => dt(s).toLocaleDateString(LOCALE[state.lang], { timeZone: 'UTC', ...o });
-  const evTime = (s) => dt(s).toLocaleTimeString(LOCALE[state.lang], { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', hour12: false });
+  const evTime = (s) => dt(s).toLocaleTimeString(LOCALE[state.lang], { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   function evWhen(e) {
     const long = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
     if (!e.ends_at) return `${evDay(e.starts_at, long)} · ${evTime(e.starts_at)}`;
@@ -230,8 +238,10 @@
     const img = $('#evImg');
     if (e.image) { img.src = e.image; img.hidden = false; } else { img.hidden = true; img.removeAttribute('src'); }
     $('#evFacts').replaceChildren(
-      h('li', {}, icon('calendar'), h('div', {}, h('b', { text: t('event.when') }), `${evWhen(e)} · ${t('event.tz')}`)),
-      e.location ? h('li', {}, icon('pin'), h('div', {}, h('b', { text: t('event.where') }), e.location)) : null);
+      ...[
+        h('li', {}, icon('calendar'), h('div', {}, h('b', { text: t('event.when') }), `${evWhen(e)} · ${t('event.tz')}`)),
+        e.location ? h('li', {}, icon('pin'), h('div', {}, h('b', { text: t('event.where') }), e.location)) : null,
+      ].filter(Boolean)); // replaceChildren(null) would render the text "null"
     const body = L(e.details) || L(e.summary);
     $('#evBody').replaceChildren(...body.split(/\n{2,}/).filter(Boolean).map((para) => h('p', { text: para })));
     const actions = [];
@@ -260,6 +270,7 @@
     msg.className = 'form-msg';
     if (!form.checkValidity()) { form.reportValidity(); return; }
     const btn = $('button[type=submit]', form), label = $('span', btn);
+    if (btn.disabled) return; // a request is already in flight
     btn.disabled = true; label.textContent = t('form.sending');
     try {
       const body = Object.fromEntries(new FormData(form));
@@ -335,7 +346,7 @@
   async function openNewsFromHash(force = false) {
     const m = location.hash.match(/^#news\/(.+)$/);
     if (!m) return;
-    const slug = decodeURIComponent(m[1]);
+    const slug = decode(m[1]);
     if (!force && modalSlug === slug && modal.open) return;
     try {
       const n = await api('/api/public/news/' + encodeURIComponent(slug));
@@ -352,7 +363,15 @@
   $('#nmClose').addEventListener('click', closeModal);
   modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
   modal.addEventListener('close', () => { modalSlug = null; if (location.hash.startsWith('#news/')) history.replaceState(null, '', '#news'); });
-  addEventListener('hashchange', () => { openNewsFromHash(); handleCancelHash(); });
+  addEventListener('hashchange', () => {
+    // browser back/forward away from a deep link must not leave its dialog open on a stale URL
+    if (modal.open && !location.hash.startsWith('#news/')) modal.close();
+    if (evModal.open && !location.hash.startsWith('#event/')) evModal.close();
+    openNewsFromHash();
+    if (handleCancelHash()) return;
+    const ev = location.hash.match(/^#event\/(.+)$/)?.[1];
+    if (ev) openEvent(decode(ev), { push: false });
+  });
 
   /* =========================================================
      Forms
@@ -366,6 +385,7 @@
       const btn = $('button[type=submit]', form);
       const label = $('span', btn);
       const key = label.dataset.i18n;
+      if (btn.disabled) return; // a request is already in flight
       btn.disabled = true;
       label.textContent = t('form.sending');
       try {
@@ -427,7 +447,7 @@
     const show = scrollY > innerHeight * 0.6;
     toTop.classList.toggle('show', show);
     toTop.hidden = false;
-    toTop.tabIndex = show ? 0 : -1;
+    toTop.inert = !show; // invisible button: out of the tab order and the accessibility tree
   }
   addEventListener('scroll', () => { if (!ttQueued) { ttQueued = true; requestAnimationFrame(updateToTop); } }, { passive: true });
   toTop.addEventListener('click', () => {
@@ -522,7 +542,7 @@
     const evSlug = location.hash.match(/^#event\/(.+)$/)?.[1];
     setTimeout(() => {
       revealReady = true; initReveal(); openNewsFromHash();
-      if (!handleCancelHash() && evSlug) openEvent(decodeURIComponent(evSlug), { push: false });
+      if (!handleCancelHash() && evSlug) openEvent(decode(evSlug), { push: false });
     }, 350);
     // jump to deep-linked section after the loader (browser could not scroll while the page was locked)
     if (location.hash && !/^#(news|event|cancel)\//.test(location.hash)) setTimeout(() => document.getElementById(location.hash.slice(1))?.scrollIntoView(), 50);

@@ -85,10 +85,10 @@ crud('news', 'news', {
     if (!cur) d.author_id = req.user.id;
     return d;
   },
-  // only users with news.publish may publish/unpublish
+  // only users with news.publish may publish/unpublish — or edit an article that is already live (that would bypass review)
   publishGuard(data, cur, req) {
     const was = cur?.status || 'draft';
-    if (data.status !== was && !req.user.permissions.includes('news.publish')) {
+    if ((data.status !== was || was === 'published') && !req.user.permissions.includes('news.publish')) {
       throw new HttpError(403, 'Forbidden: missing permission news.publish');
     }
   },
@@ -353,6 +353,13 @@ function assertCanAssignRole(req, roleId) {
   if (!rolePerms(role.id).every((p) => mine.has(p))) throw new HttpError(403, 'You cannot assign a role with more permissions than your own');
   return role;
 }
+/** A manager may only modify/delete users whose role is no more powerful than their own (otherwise a password reset = takeover). */
+function assertCanManageUser(req, target) {
+  if (isSuper(req)) return;
+  if (target.role_key === 'super_admin') throw new HttpError(403, 'Only a Super Admin can modify a Super Admin');
+  const mine = new Set(req.user.permissions);
+  if (!rolePerms(target.role_id).every((p) => mine.has(p))) throw new HttpError(403, 'You cannot modify a user whose role has more permissions than your own');
+}
 const superCount = () => db.prepare("SELECT COUNT(*) c FROM users u JOIN roles r ON r.id=u.role_id WHERE r.key='super_admin' AND u.active=1").get().c;
 
 function checkPassword(p) {
@@ -381,14 +388,14 @@ router.put('/users/:id', can('users.manage'), wrap((req, res) => {
   const b = req.body;
   const cur = db.prepare('SELECT u.*, r.key role_key FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id=?').get(id);
   if (!cur) throw new HttpError(404, 'Not found');
-  if (cur.role_key === 'super_admin' && !isSuper(req)) throw new HttpError(403, 'Only a Super Admin can modify a Super Admin');
+  assertCanManageUser(req, cur);
   const self = id === req.user.id;
   const roleId = U.int(b.role_id, cur.role_id);
   const active = b.active === undefined ? cur.active : U.bool(b.active);
   if (self && (roleId !== cur.role_id || !active)) throw bad('You cannot change your own role or deactivate yourself');
   if (roleId !== cur.role_id) assertCanAssignRole(req, roleId);
   const newRole = db.prepare('SELECT key FROM roles WHERE id=?').get(roleId);
-  if (cur.role_key === 'super_admin' && (newRole.key !== 'super_admin' || !active) && superCount() <= 1) throw bad('Cannot remove the last active Super Admin');
+  if (cur.role_key === 'super_admin' && cur.active && (newRole.key !== 'super_admin' || !active) && superCount() <= 1) throw bad('Cannot remove the last active Super Admin');
 
   let hash = cur.password_hash, mustChange = cur.must_change_password, bump = 0;
   if (b.password) { hash = bcrypt.hashSync(checkPassword(b.password), 12); mustChange = 1; bump = 1; }
@@ -402,10 +409,10 @@ router.put('/users/:id', can('users.manage'), wrap((req, res) => {
 router.delete('/users/:id', can('users.manage'), wrap((req, res) => {
   const id = U.int(req.params.id);
   if (id === req.user.id) throw bad('You cannot delete yourself');
-  const cur = db.prepare('SELECT u.id, r.key role_key FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id=?').get(id);
+  const cur = db.prepare('SELECT u.id, u.role_id, u.active, r.key role_key FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id=?').get(id);
   if (!cur) throw new HttpError(404, 'Not found');
-  if (cur.role_key === 'super_admin' && !isSuper(req)) throw new HttpError(403, 'Only a Super Admin can delete a Super Admin');
-  if (cur.role_key === 'super_admin' && superCount() <= 1) throw bad('Cannot delete the last Super Admin');
+  assertCanManageUser(req, cur);
+  if (cur.role_key === 'super_admin' && cur.active && superCount() <= 1) throw bad('Cannot delete the last Super Admin');
   db.prepare('DELETE FROM users WHERE id=?').run(id);
   audit(req, 'users.delete', 'users', id);
   res.json({ ok: true });
@@ -481,7 +488,7 @@ router.delete('/roles/:id', can('roles.manage'), wrap((req, res) => {
 /* Audit log + dashboard stats                                         */
 /* ------------------------------------------------------------------ */
 router.get('/audit', can('audit.read'), wrap((req, res) => {
-  const limit = Math.min(U.int(req.query.limit, 100), 500);
+  const limit = Math.min(Math.max(U.int(req.query.limit, 100), 1), 500); // a negative LIMIT in SQLite means "no limit"
   const offset = Math.max(U.int(req.query.offset, 0), 0);
   res.json(db.prepare('SELECT * FROM audit_log ORDER BY id DESC LIMIT ? OFFSET ?').all(limit, offset));
 }));
@@ -504,16 +511,19 @@ router.get('/stats', can('dashboard.view'), wrap((req, res) => {
       rejected: c("SELECT COUNT(*) c FROM applications WHERE status='rejected'"),
     };
     out.recentApplications = db.prepare('SELECT id,name,category,status,created_at FROM applications ORDER BY id DESC LIMIT 5').all();
+    // message counts only for those who may read messages
     out.weekly = db.prepare(`SELECT date(created_at) d, COUNT(*) n FROM (
-        SELECT created_at FROM applications UNION ALL SELECT created_at FROM messages)
+        SELECT created_at FROM applications${P.includes('messages.read') ? ' UNION ALL SELECT created_at FROM messages' : ''})
       WHERE created_at >= date('now','-6 days') GROUP BY d ORDER BY d`).all();
   }
   if (P.includes('events.read')) {
     const now = U.diliNow();
+    // an event is "upcoming" until it has ended (same rule for the event count and its registrations)
+    const notEnded = "e.status='published' AND COALESCE(NULLIF(e.ends_at,''), substr(e.starts_at,1,10) || 'T23:59') >= ?";
     out.events = {
-      upcoming: db.prepare("SELECT COUNT(*) c FROM events WHERE status='published' AND COALESCE(NULLIF(ends_at,''), substr(starts_at,1,10) || 'T23:59') >= ?").get(now).c,
+      upcoming: db.prepare(`SELECT COUNT(*) c FROM events e WHERE ${notEnded}`).get(now).c,
       registrations: P.includes('registrations.read')
-        ? db.prepare("SELECT COUNT(*) c FROM event_registrations r JOIN events e ON e.id=r.event_id WHERE r.status='confirmed' AND e.starts_at >= ?").get(now.slice(0, 10)).c
+        ? db.prepare(`SELECT COUNT(*) c FROM event_registrations r JOIN events e ON e.id=r.event_id WHERE r.status='confirmed' AND ${notEnded}`).get(now).c
         : null,
     };
   }

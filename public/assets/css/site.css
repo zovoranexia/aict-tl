@@ -73,9 +73,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .menu-btn { display: none; }
 
 /* ---------- Loader ---------- */
-.loader { position: fixed; inset: 0; z-index: 9999; display: none; place-items: center; background: var(--bg); transition: clip-path .9s cubic-bezier(.77, 0, .18, 1), opacity .4s .6s; clip-path: inset(0 0 0 0); }
+.loader { position: fixed; inset: 0; z-index: 9999; display: none; place-items: center; background: var(--bg); transition: clip-path .9s cubic-bezier(.77, 0, .18, 1), opacity .4s .6s, visibility 0s 1s; clip-path: inset(0 0 0 0); }
 html.js .loader { display: grid; }
-.loader.done { clip-path: inset(0 0 100% 0); opacity: 0; pointer-events: none; }
+.loader.done { clip-path: inset(0 0 100% 0); opacity: 0; pointer-events: none; visibility: hidden; }
 .loader-bg { position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 55%, rgba(245, 146, 30, .16), transparent 70%), radial-gradient(40% 40% at 20% 20%, rgba(229, 36, 33, .1), transparent 70%); }
 .loader-inner { position: relative; text-align: center; display: grid; justify-items: center; gap: 1.6rem; }
 .loader-logo { position: relative; width: 250px; height: 250px; display: grid; place-items: center; }
@@ -375,6 +375,9 @@ h3 { font-size: 1.25rem; letter-spacing: -.01em; }
 .ev-tag.open { background: rgba(19, 138, 74, .14); color: #138a4a; }
 .ev-tag.full { background: rgba(245, 146, 30, .18); color: #a85d00; }
 [data-theme="dark"] .ev-tag.full { color: var(--orange); } [data-theme="dark"] .ev-tag.open { color: #4cd08a; }
+/* dark mode: the brand red / success green are too dark for small text on the dark surface (≈3.9:1) */
+[data-theme="dark"] .form-msg.ok { color: #4cd08a; }
+[data-theme="dark"] .form-msg.err, [data-theme="dark"] .post time, [data-theme="dark"] .more, [data-theme="dark"] .check a, [data-theme="dark"] .modal-in > time, [data-theme="dark"] .ev-facts .ico, [data-theme="dark"] .doc:hover .doc-dl { color: #ff6b63; }
 .ev-past-h { margin: 2.4rem 0 1rem; font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; }
 .ev-past .ev { opacity: .72; box-shadow: none; }
 .ev-past .ev-date { background: linear-gradient(120deg, #6b6f7c, #8b8f9b); }

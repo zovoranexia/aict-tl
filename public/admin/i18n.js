@@ -123,11 +123,14 @@
   }
 
   async function load(l) {
-    if (l === 'en') { compile({}); return; }
-    try {
-      const r = await fetch(`${BASE}${l}.json`, { cache: 'no-cache' });
-      compile(r.ok ? await r.json() : {});
-    } catch { compile({}); }
+    let dict = {};
+    if (l !== 'en') {
+      try {
+        const r = await fetch(`${BASE}${l}.json`, { cache: 'no-cache' });
+        if (r.ok) dict = await r.json();
+      } catch { /* keep English */ }
+    }
+    if (l === lang) compile(dict); // a slower, superseded language request must not overwrite the current dictionary
   }
 
   async function setLang(l) {
@@ -135,6 +138,7 @@
     lang = l;
     try { localStorage.setItem(KEY, l); } catch { /* ignore */ }
     await load(l);
+    if (l !== lang) return; // superseded by a later click
     applyAll();
     document.dispatchEvent(new CustomEvent('i18n:change', { detail: { lang: l } }));
   }

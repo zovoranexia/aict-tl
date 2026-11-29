@@ -74,20 +74,20 @@
   <div class="scrim" id="scrim"></div>
   <div class="main">
     <header class="top">
-      <button class="icon-btn menu" id="menuBtn" aria-label="Menu"><svg class="i"><use href="#a-menu"/></svg></button>
+      <button class="icon-btn menu" id="menuBtn" type="button" aria-label="Menu"><svg class="i"><use href="#a-menu"/></svg></button>
       <h1 id="pageTitle">Dashboard</h1>
       <div class="top-r">
         <div class="lang-sw" data-lang-switch></div>
-        <button class="icon-btn" id="themeBtn" aria-label="Toggle theme"><svg class="i"><use href="#a-sun"/></svg></button>
-        <button class="user" id="userBtn" aria-haspopup="true"><span class="av" id="userAv"></span><span class="u-t"><b id="userName"></b><small id="userRole"></small></span></button>
-        <button class="icon-btn" id="logoutBtn" aria-label="Sign out" title="Sign out"><svg class="i"><use href="#a-out"/></svg></button>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle theme"><svg class="i"><use href="#a-sun"/></svg></button>
+        <button class="user" id="userBtn" type="button"><span class="av" id="userAv"></span><span class="u-t"><b id="userName"></b><small id="userRole"></small></span></button>
+        <button class="icon-btn" id="logoutBtn" type="button" aria-label="Sign out" title="Sign out"><svg class="i"><use href="#a-out"/></svg></button>
       </div>
     </header>
     <section id="view" class="view" tabindex="-1"></section>
   </div>
 </div>
 
-<dialog id="dlg" class="dlg"><div class="dlg-in" id="dlgIn"></div></dialog>
+<dialog id="dlg" class="dlg" aria-labelledby="dlgTitle"><div class="dlg-in" id="dlgIn"></div></dialog>
 <div id="toasts" class="toasts" aria-live="polite"></div>
 
 <script src="/admin/i18n.js" data-dict="/admin/i18n/" data-key="aict-admin-lang" defer></script>

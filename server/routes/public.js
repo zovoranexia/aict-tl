@@ -7,6 +7,7 @@ const rateLimit = require('express-rate-limit');
 const { db, PRIVACY_VERSION } = require('../db');
 const { parseI18n, str, email, wrap, bad, HttpError, LANGS, diliNow, DILI_OFFSET_H } = require('../util');
 const { sendEventConfirmation } = require('../mails');
+const { configured: mailConfigured } = require('../mailer');
 
 const router = express.Router();
 const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(__dirname, '..', '..', 'uploads');
@@ -101,7 +102,7 @@ router.get('/events/:slug', wrap((req, res) => {
 }));
 
 /* ---- calendar file (.ics) ---- */
-const icsEsc = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+const icsEsc = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n');
 const fold = (line) => { const out = []; let b = Buffer.from(line); while (b.length > 74) { let n = 74; while ((b[n] & 0xc0) === 0x80) n--; out.push(b.subarray(0, n).toString()); b = Buffer.concat([Buffer.from(' '), b.subarray(n)]); } out.push(b.toString()); return out.join('\r\n'); };
 const toUtc = (local) => { // Dili local → UTC basic format
   const [d, t] = local.split('T'); const [y, mo, da] = d.split('-').map(Number); const [h, mi] = t.split(':').map(Number);
@@ -125,10 +126,19 @@ router.get('/events/:slug/ics', wrap((req, res) => {
 }));
 
 /* ---- registration ---- */
-function publicBase(req) { return (process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, ''); }
+/** Base of the links we e-mail. The Host header is attacker-controlled, so in production it is only a last resort
+ *  (PUBLIC_URL, then the "website" setting, come first) — otherwise a forged Host would poison the cancel link. */
+function publicBase(req) {
+  let base = process.env.PUBLIC_URL;
+  if (!base && process.env.NODE_ENV === 'production') {
+    const w = db.prepare("SELECT value FROM settings WHERE key='website'").get()?.value;
+    if (/^https?:\/\//i.test(w || '')) base = w;
+  }
+  return (base || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+}
 
 router.post('/events/:slug/register', registerLimiter, wrap(async (req, res) => {
-  if (req.body.website) return res.status(201).json({ ok: true, emailed: false }); // honeypot — pretend success
+  if (req.body.website) return res.status(201).json({ ok: true, emailed: mailConfigured() }); // honeypot — pretend success
   const e = db.prepare("SELECT * FROM events WHERE slug=? AND status='published'").get(req.params.slug);
   if (!e) throw new HttpError(404, 'Not found');
   requireConsent(req.body.consent);
@@ -144,7 +154,7 @@ router.post('/events/:slug/register', registerLimiter, wrap(async (req, res) => 
 
   const existing = db.prepare('SELECT * FROM event_registrations WHERE event_id=? AND email=?').get(e.id, row.email);
   // already registered: answer exactly like a new registration (no way to probe who is registered) and send nothing again
-  if (existing?.status === 'confirmed') return res.status(201).json({ ok: true, emailed: false });
+  if (existing?.status === 'confirmed') return res.status(201).json({ ok: true, emailed: mailConfigured() });
   if (state === 'full') throw new HttpError(409, 'This event is full', 'FULL');
 
   const token = crypto.randomBytes(24).toString('base64url');
@@ -158,13 +168,16 @@ router.post('/events/:slug/register', registerLimiter, wrap(async (req, res) => 
 
   const t = parseI18n(e.title);
   const when = e.starts_at.replace('T', ' ');
-  const sent = await sendEventConfirmation({
+  // The e-mail is sent in the background and the answer never depends on it: a new and an already-registered address
+  // get the same response in the same time, so the form cannot be used to find out who is registered.
+  sendEventConfirmation({
     to: row.email, name: row.name, lang, eventTitle: t[lang] || t.tet || t.pt || t.en || t.id || '', when, where: e.location,
     cancelUrl: `${publicBase(req)}/#cancel/${token}`,
-  });
-  if (sent.ok) db.prepare('UPDATE event_registrations SET emailed=1 WHERE event_id=? AND email=?').run(e.id, row.email);
-  else if (process.env.NODE_ENV !== 'production') console.log(`[mail] confirmation not sent to ${row.email}: ${sent.error}`);
-  res.status(201).json({ ok: true, emailed: !!sent.ok });
+  }).then((sent) => {
+    if (sent.ok) db.prepare('UPDATE event_registrations SET emailed=1 WHERE event_id=? AND email=?').run(e.id, row.email);
+    else if (process.env.NODE_ENV !== 'production') console.log(`[mail] confirmation not sent to ${row.email}: ${sent.error}`);
+  }).catch(() => {});
+  res.status(201).json({ ok: true, emailed: mailConfigured() });
 }));
 
 router.post('/registrations/cancel', registerLimiter, wrap((req, res) => {
@@ -176,17 +189,23 @@ router.post('/registrations/cancel', registerLimiter, wrap((req, res) => {
 }));
 
 /* ---- documents ---- */
-router.get('/documents/:id/file', wrap((req, res) => {
+router.get('/documents/:id/file', wrap((req, res, next) => {
   const d = db.prepare("SELECT * FROM documents WHERE id=? AND status='published'").get(Number(req.params.id) || 0);
   const file = d && path.join(DOC_DIR, path.basename(d.stored_name));
   if (!d || !MIME[d.ext] || !fs.existsSync(file)) throw new HttpError(404, 'Not found');
-  db.prepare('UPDATE documents SET downloads=downloads+1 WHERE id=?').run(d.id);
-  const safe = d.filename.replace(/[^\w.\- ()]/g, '_');
-  res.set({
-    'Content-Type': MIME[d.ext], 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, no-store',
-    'Content-Disposition': `attachment; filename="${safe}"; filename*=UTF-8''${encodeURIComponent(d.filename)}`,
+  const stream = fs.createReadStream(file);
+  // an unhandled stream error (file removed meanwhile) would crash the whole process
+  stream.once('error', () => (res.headersSent ? res.destroy() : next(new HttpError(404, 'Not found'))));
+  res.once('close', () => stream.destroy());
+  stream.once('open', () => {
+    db.prepare('UPDATE documents SET downloads=downloads+1 WHERE id=?').run(d.id);
+    const safe = d.filename.replace(/[^\w.\- ()]/g, '_');
+    res.set({
+      'Content-Type': MIME[d.ext], 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, no-store',
+      'Content-Disposition': `attachment; filename="${safe}"; filename*=UTF-8''${encodeURIComponent(d.filename)}`,
+    });
+    stream.pipe(res);
   });
-  fs.createReadStream(file).pipe(res);
 }));
 
 /* ---- forms ---- */

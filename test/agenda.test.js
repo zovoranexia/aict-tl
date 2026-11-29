@@ -94,11 +94,12 @@ test('registration: consent, e-mail with cancel link, no probing, capacity, re-r
   const nc = await pub.post(url, reg({ consent: false }));
   assert.equal(nc.status, 400); assert.equal(nc.json.code, 'CONSENT_REQUIRED');
   assert.equal((await pub.post(url, reg({ email: 'nope' }))).status, 400);
-  assert.equal((await pub.post(url, reg({ website: 'http://spam' }))).json.emailed, false, 'honeypot looks like success but stores nothing');
+  assert.equal((await pub.post(url, reg({ website: 'http://spam' }))).json.emailed, true, 'honeypot looks exactly like a real registration but stores nothing');
 
   const before = mails.length;
   const r1 = await pub.post(url, reg());
   assert.equal(r1.status, 201); assert.equal(r1.json.emailed, true);
+  for (let i = 0; i < 40 && mails.length < before + 1; i++) await new Promise((r) => setTimeout(r, 50)); // the e-mail goes out in the background
   assert.equal(mails.length, before + 1);
   const m = mails.at(-1);
   assert.equal(m.to, 'maria@example.com');
@@ -109,8 +110,9 @@ test('registration: consent, e-mail with cancel link, no probing, capacity, re-r
 
   // same e-mail again: identical answer, no second mail, no extra seat used
   const again = await pub.post(url, reg({ email: 'MARIA@example.com' }));
-  assert.equal(again.status, 201); assert.equal(again.json.emailed, false);
-  assert.equal(mails.length, before + 1);
+  assert.equal(again.status, 201); assert.equal(again.json.emailed, true, 'identical answer for an already-registered address');
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(mails.length, before + 1, 'but nothing is sent again');
   assert.equal((await pub.post(url, reg({ email: 'joao@example.com', name: 'João' }))).status, 201);
   assert.equal((await client().get('/api/public/content')).json.events.find((x) => x.slug === e.slug).registration, 'full');
   const full = await pub.post(url, reg({ email: 'third@example.com' }));

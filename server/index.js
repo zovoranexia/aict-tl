@@ -46,6 +46,13 @@ app.use('/api/admin', require('./routes/admin'));
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 
 /* ---- Static ---- */
+// official documents live in uploads/docs and are only served through /api/public/documents/:id/file (published ones)
+app.use('/uploads', (req, res, next) => {
+  let p;
+  try { p = decodeURIComponent(req.path); } catch { return res.status(400).end(); }
+  if (/^\/*docs(\/|$)/i.test(path.posix.normalize(p.replace(/\\/g, '/')))) return res.status(404).end();
+  next();
+});
 app.use('/uploads', express.static(process.env.UPLOAD_DIR || path.join(__dirname, '..', 'uploads'), {
   maxAge: '7d', index: false, setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff'),
 }));
@@ -56,6 +63,7 @@ app.use(express.static(path.join(__dirname, '..', 'public'), { maxAge: isProd ? 
 app.use((err, _req, res, _next) => {
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON' });
   if (err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'File too large (max 3 MB)' });
+  if (err.name === 'MulterError') return res.status(400).json({ error: 'Invalid upload' }); // wrong field name, too many fields…
   if (err.status && err.status < 500) return res.status(err.status).json({ error: err.message, ...(err.code ? { code: err.code } : {}) });
   if (/UNIQUE constraint failed: users\.email/.test(err.message || '')) return res.status(409).json({ error: 'A user with this email already exists' });
   console.error(err);
