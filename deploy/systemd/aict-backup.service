@@ -1,0 +1,11 @@
+# /etc/systemd/system/aict-backup.service
+[Unit]
+Description=AICT-TL backup (databases, photos, uploads, secrets)
+
+[Service]
+Type=oneshot
+User=root
+# the script is installed root-owned in /usr/local/sbin (never run a deploy-writable file as root)
+ExecStart=/usr/local/sbin/aict-backup
+Nice=10
+IOSchedulingClass=idle

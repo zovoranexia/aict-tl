@@ -25,11 +25,16 @@ $env:ADMIN_EMAIL="nama@aict.tl"; $env:ADMIN_PASSWORD="PasswordKuat123"; npm star
 
 Tes otomatis (RBAC, CSRF, upload, eskalasi hak akses): `npm test`
 
+## Instalasi di VPS
+
+Panduan lengkap langkah demi langkah (Ubuntu 24.04, Website + Member Portal dalam satu VPS, HTTPS, systemd, backup, update): **[docs/PANDUAN-VPS.md](docs/PANDUAN-VPS.md)**. Berkas pendukung ada di `deploy/`.
+
 ## Konfigurasi (environment)
 
 | Variabel | Fungsi |
 |---|---|
 | `PORT` | Port server (default 3000) |
+| `HOST` | Alamat yang didengarkan (default semua antarmuka). Di VPS isi `127.0.0.1` agar hanya reverse proxy yang bisa mengakses |
 | `NODE_ENV=production` | Cookie sesi `Secure` + CSP `upgrade-insecure-requests` — **wajib** di belakang HTTPS |
 | `TRUST_PROXY` | `true` bila di belakang reverse proxy (Nginx/Caddy) agar rate-limit memakai IP asli |
 | `JWT_SECRET` | Kunci sesi (≥ 32 karakter). Bila kosong dibuat otomatis di `data/.jwt-secret` |

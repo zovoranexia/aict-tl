@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="Segoe UI, Roboto, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5c606c"/></marker>
+    <linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#A3182F"/><stop offset=".4" stop-color="#E52421"/><stop offset=".8" stop-color="#F5921E"/><stop offset="1" stop-color="#FFD21F"/></linearGradient>
+  </defs>
+  <rect width="960" height="560" fill="#ffffff"/>
+  <rect width="960" height="8" fill="url(#g)"/>
+  <text x="480" y="42" text-anchor="middle" font-size="22" font-weight="700" fill="#17181f">Arsitektur: satu VPS Ubuntu, dua aplikasi</text>
+
+  <!-- internet -->
+  <rect x="30" y="90" width="170" height="110" rx="14" fill="#fbf3ea" stroke="#d9cfc2"/>
+  <text x="115" y="125" text-anchor="middle" font-size="15" font-weight="700" fill="#17181f">Pengunjung &amp; staf</text>
+  <text x="115" y="150" text-anchor="middle" font-size="12.5" fill="#5c606c">browser / ponsel</text>
+  <text x="115" y="172" text-anchor="middle" font-size="12.5" fill="#5c606c">tablet penerima tamu</text>
+
+  <rect x="30" y="250" width="170" height="80" rx="14" fill="#fbf3ea" stroke="#d9cfc2"/>
+  <text x="115" y="282" text-anchor="middle" font-size="15" font-weight="700" fill="#17181f">DNS</text>
+  <text x="115" y="304" text-anchor="middle" font-size="12" fill="#5c606c">ict.org.tl → IP VPS</text>
+  <text x="115" y="320" text-anchor="middle" font-size="12" fill="#5c606c">member.ict.org.tl → IP VPS</text>
+
+  <!-- VPS -->
+  <rect x="250" y="70" width="500" height="460" rx="18" fill="#f6f4f1" stroke="#17181f" stroke-width="2"/>
+  <text x="270" y="98" font-size="14" font-weight="700" fill="#17181f">VPS Ubuntu 24.04 LTS</text>
+  <text x="730" y="98" text-anchor="end" font-size="12" fill="#5c606c">firewall (UFW): hanya 22, 80, 443 terbuka</text>
+
+  <rect x="290" y="120" width="420" height="70" rx="12" fill="#17181f"/>
+  <text x="500" y="150" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">Caddy (reverse proxy)</text>
+  <text x="500" y="172" text-anchor="middle" font-size="12.5" fill="#d9dbe2">HTTPS otomatis (Let's Encrypt) · port 80 &amp; 443</text>
+
+  <rect x="290" y="240" width="195" height="120" rx="12" fill="#ffffff" stroke="#E52421" stroke-width="2"/>
+  <text x="387" y="268" text-anchor="middle" font-size="15" font-weight="700" fill="#17181f">Website</text>
+  <text x="387" y="289" text-anchor="middle" font-size="12.5" fill="#5c606c">Node.js · 127.0.0.1:3010</text>
+  <text x="387" y="311" text-anchor="middle" font-size="12" fill="#5c606c">situs publik + dashboard admin</text>
+  <text x="387" y="331" text-anchor="middle" font-size="11.5" fill="#8a8e9a">systemd: aict-website</text>
+
+  <rect x="515" y="240" width="195" height="120" rx="12" fill="#ffffff" stroke="#F5921E" stroke-width="2"/>
+  <text x="612" y="268" text-anchor="middle" font-size="15" font-weight="700" fill="#17181f">Member Portal</text>
+  <text x="612" y="289" text-anchor="middle" font-size="12.5" fill="#5c606c">Node.js · 127.0.0.1:4000</text>
+  <text x="612" y="311" text-anchor="middle" font-size="12" fill="#5c606c">portal anggota + konsol staf</text>
+  <text x="612" y="331" text-anchor="middle" font-size="11.5" fill="#8a8e9a">systemd: aict-member</text>
+
+  <rect x="290" y="400" width="195" height="100" rx="12" fill="#fff8e8" stroke="#e5c27a"/>
+  <text x="387" y="426" text-anchor="middle" font-size="13.5" font-weight="700" fill="#17181f">/var/lib/aict/website</text>
+  <text x="387" y="447" text-anchor="middle" font-size="12" fill="#5c606c">database SQLite</text>
+  <text x="387" y="465" text-anchor="middle" font-size="12" fill="#5c606c">gambar &amp; dokumen resmi</text>
+  <text x="387" y="483" text-anchor="middle" font-size="12" fill="#5c606c">kunci sesi</text>
+
+  <rect x="515" y="400" width="195" height="100" rx="12" fill="#fff8e8" stroke="#e5c27a"/>
+  <text x="612" y="426" text-anchor="middle" font-size="13.5" font-weight="700" fill="#17181f">/var/lib/aict/member</text>
+  <text x="612" y="447" text-anchor="middle" font-size="12" fill="#5c606c">database SQLite</text>
+  <text x="612" y="465" text-anchor="middle" font-size="12" fill="#5c606c">foto anggota</text>
+  <text x="612" y="483" text-anchor="middle" font-size="12" fill="#5c606c">kunci sesi + kunci kartu</text>
+
+  <!-- external -->
+  <rect x="790" y="90" width="150" height="80" rx="14" fill="#fbf3ea" stroke="#d9cfc2"/>
+  <text x="865" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#17181f">Brevo</text>
+  <text x="865" y="144" text-anchor="middle" font-size="12" fill="#5c606c">pengirim email (API)</text>
+
+  <rect x="790" y="250" width="150" height="80" rx="14" fill="#fbf3ea" stroke="#d9cfc2"/>
+  <text x="865" y="282" text-anchor="middle" font-size="15" font-weight="700" fill="#17181f">GitHub</text>
+  <text x="865" y="304" text-anchor="middle" font-size="12" fill="#5c606c">kode (git pull)</text>
+
+  <rect x="790" y="410" width="150" height="80" rx="14" fill="#fbf3ea" stroke="#d9cfc2"/>
+  <text x="865" y="442" text-anchor="middle" font-size="15" font-weight="700" fill="#17181f">Cadangan luar</text>
+  <text x="865" y="464" text-anchor="middle" font-size="12" fill="#5c606c">rclone / salin manual</text>
+
+  <!-- arrows -->
+  <path d="M200 145 H290" stroke="#5c606c" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="245" y="136" text-anchor="middle" font-size="11" fill="#5c606c">HTTPS</text>
+  <path d="M115 250 V200" stroke="#5c606c" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#a)"/>
+  <path d="M387 190 V240" stroke="#5c606c" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M612 190 V240" stroke="#5c606c" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M387 360 V400" stroke="#5c606c" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M612 360 V400" stroke="#5c606c" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M710 300 H790" stroke="#5c606c" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#a)"/>
+  <path d="M710 270 C750 230 760 150 790 135" stroke="#5c606c" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M710 450 H790" stroke="#5c606c" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#a)"/>
+
+  <text x="480" y="548" text-anchor="middle" font-size="12" fill="#5c606c">Aplikasi hanya mendengarkan di 127.0.0.1 — dari luar hanya Caddy yang dapat dicapai.</text>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" font-family="Segoe UI, Roboto, Arial, sans-serif">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#A3182F"/><stop offset=".4" stop-color="#E52421"/><stop offset=".8" stop-color="#F5921E"/><stop offset="1" stop-color="#FFD21F"/></linearGradient></defs>
+  <rect width="960" height="380" fill="#ffffff"/>
+  <rect width="960" height="8" fill="url(#g)"/>
+  <text x="480" y="42" text-anchor="middle" font-size="22" font-weight="700" fill="#17181f">Peta jalan instalasi</text>
+  <line x1="60" y1="150" x2="900" y2="150" stroke="#d9cfc2" stroke-width="4"/>
+
+  <g font-size="12.5" text-anchor="middle">
+    <circle cx="60" cy="150" r="22" fill="#E52421"/><text x="60" y="156" fill="#fff" font-size="16" font-weight="700">1</text>
+    <text x="60" y="198" font-weight="700" fill="#17181f">Persiapan</text><text x="60" y="216" fill="#5c606c">domain, VPS,</text><text x="60" y="232" fill="#5c606c">akun Brevo</text>
+
+    <circle cx="200" cy="150" r="22" fill="#E52421"/><text x="200" y="156" fill="#fff" font-size="16" font-weight="700">2</text>
+    <text x="200" y="198" font-weight="700" fill="#17181f">Amankan server</text><text x="200" y="216" fill="#5c606c">user, SSH key,</text><text x="200" y="232" fill="#5c606c">firewall</text>
+
+    <circle cx="340" cy="150" r="22" fill="#E52421"/><text x="340" y="156" fill="#fff" font-size="16" font-weight="700">3</text>
+    <text x="340" y="198" font-weight="700" fill="#17181f">Pasang perangkat</text><text x="340" y="216" fill="#5c606c">Node.js, Caddy,</text><text x="340" y="232" fill="#5c606c">git, sqlite3</text>
+
+    <circle cx="480" cy="150" r="22" fill="#F0551E"/><text x="480" y="156" fill="#fff" font-size="16" font-weight="700">4</text>
+    <text x="480" y="198" font-weight="700" fill="#17181f">Ambil kode</text><text x="480" y="216" fill="#5c606c">clone dari GitHub,</text><text x="480" y="232" fill="#5c606c">npm ci</text>
+
+    <circle cx="620" cy="150" r="22" fill="#F0551E"/><text x="620" y="156" fill="#fff" font-size="16" font-weight="700">5</text>
+    <text x="620" y="198" font-weight="700" fill="#17181f">Konfigurasi</text><text x="620" y="216" fill="#5c606c">file .env, rahasia,</text><text x="620" y="232" fill="#5c606c">service systemd</text>
+
+    <circle cx="760" cy="150" r="22" fill="#F5921E"/><text x="760" y="156" fill="#fff" font-size="16" font-weight="700">6</text>
+    <text x="760" y="198" font-weight="700" fill="#17181f">Online</text><text x="760" y="216" fill="#5c606c">Caddy + HTTPS,</text><text x="760" y="232" fill="#5c606c">login pertama</text>
+
+    <circle cx="900" cy="150" r="22" fill="#F5921E"/><text x="900" y="156" fill="#fff" font-size="16" font-weight="700">7</text>
+    <text x="900" y="198" font-weight="700" fill="#17181f">Rawat</text><text x="900" y="216" fill="#5c606c">backup, update,</text><text x="900" y="232" fill="#5c606c">pemantauan</text>
+  </g>
+  <rect x="60" y="280" width="840" height="64" rx="12" fill="#fbf3ea" stroke="#d9cfc2"/>
+  <text x="480" y="308" text-anchor="middle" font-size="14" font-weight="700" fill="#17181f">Perkiraan waktu: 1–2 jam untuk yang pertama kali (di luar menunggu DNS dan verifikasi domain Brevo).</text>
+  <text x="480" y="330" text-anchor="middle" font-size="12.5" fill="#5c606c">Tiap tahap diakhiri pemeriksaan kecil — jangan lanjut sebelum pemeriksaannya berhasil.</text>
+</svg>

@@ -1,0 +1,12 @@
+# /etc/systemd/system/aict-backup.timer
+[Unit]
+Description=Daily AICT-TL backup
+
+[Timer]
+# 02:30 every night; if the server was off at that time, run at the next start
+OnCalendar=*-*-* 02:30:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

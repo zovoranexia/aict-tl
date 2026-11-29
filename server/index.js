@@ -71,4 +71,6 @@ app.use((err, _req, res, _next) => {
 });
 
 const PORT = Number(process.env.PORT) || 3000;
-app.listen(PORT, () => console.log(`AICT-TL website running → http://localhost:${PORT}   (admin: /admin)`));
+// HOST=127.0.0.1 keeps the app reachable only through the reverse proxy on the same machine (recommended on a VPS)
+const HOST = process.env.HOST || undefined;
+app.listen(PORT, HOST, () => console.log(`AICT-TL website running → http://${HOST || 'localhost'}:${PORT}   (admin: /admin)`));

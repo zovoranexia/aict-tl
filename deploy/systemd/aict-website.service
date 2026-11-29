@@ -1,0 +1,31 @@
+# /etc/systemd/system/aict-website.service
+[Unit]
+Description=AICT-TL Website
+Documentation=file:///srv/aict/website/docs/PANDUAN-VPS.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aict
+Group=aict
+WorkingDirectory=/srv/aict/website
+EnvironmentFile=/etc/aict/website.env
+ExecStart=/usr/bin/node server/index.js
+Restart=on-failure
+RestartSec=3
+
+# hardening: the app may only write to its own data folder
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/aict/website
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

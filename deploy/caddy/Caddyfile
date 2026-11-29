@@ -1,0 +1,31 @@
+# /etc/caddy/Caddyfile
+# Replace ict.org.tl with your real domain. Caddy obtains and renews the HTTPS certificates by itself.
+
+{
+	# e-mail used by Let's Encrypt for expiry notices
+	email admin@ict.org.tl
+}
+
+# www -> bare domain
+www.ict.org.tl {
+	redir https://ict.org.tl{uri} permanent
+}
+
+# ---- public website + admin dashboard ----
+ict.org.tl {
+	encode zstd gzip
+	# documents can be up to 15 MB
+	request_body {
+		max_size 20MB
+	}
+	reverse_proxy 127.0.0.1:3010
+}
+
+# ---- member portal + staff console ----
+member.ict.org.tl {
+	encode zstd gzip
+	request_body {
+		max_size 5MB
+	}
+	reverse_proxy 127.0.0.1:4000
+}
