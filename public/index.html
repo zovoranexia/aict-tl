@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="tet" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AICT-TL — Asosiasaun Informasaun, Komunikasaun no Teknolojia Timor-Leste</title>
+  <meta name="description" content="Asosiasaun profisionál TIK Timor-Leste nian.">
+  <meta name="theme-color" content="#E52421">
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <script src="/assets/js/boot.js"></script>
+</head>
+<body>
+
+<!-- ============ SVG ICON SPRITE ============ -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#A3182F"/><stop offset=".35" stop-color="#E52421"/>
+      <stop offset=".72" stop-color="#F5921E"/><stop offset="1" stop-color="#FFD21F"/>
+    </linearGradient>
+    <symbol id="i-school" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol>
+    <symbol id="i-handshake" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15v4M17 17h4"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.86a10 10 0 0 1 14 0"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-landmark" viewBox="0 0 24 24"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2 3 7h18z"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20M6 15h4"/></symbol>
+    <symbol id="i-fb" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></symbol>
+    <symbol id="i-ig" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></symbol>
+    <symbol id="i-in" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></symbol>
+    <symbol id="i-yt" viewBox="0 0 24 24"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></symbol>
+  </defs>
+</svg>
+
+<!-- ============ LOADER ============ -->
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <div class="loader-bg" aria-hidden="true"></div>
+  <div class="loader-inner">
+    <div class="loader-logo">
+      <svg class="loader-ring" viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="ring-track" cx="100" cy="100" r="92"/>
+        <circle class="ring-arc" cx="100" cy="100" r="92" stroke="url(#arcGrad)"/>
+      </svg>
+      <img src="/assets/img/logo.png" alt="AICT-TL" width="170" height="99">
+    </div>
+    <p class="loader-text" data-i18n="loader.text">Hari'i futuru dijitál…</p>
+    <div class="loader-bar" aria-hidden="true"><span></span></div>
+  </div>
+</div>
+
+<a class="skip" href="#main" data-i18n="skip">Ba konteúdu prinsipál</a>
+
+<!-- ============ HEADER ============ -->
+<header class="header" id="header">
+  <div class="container header-in">
+    <a class="brand" href="#top" aria-label="AICT-TL">
+      <img class="brand-logo" src="/assets/img/logo.png" alt="AICT-TL" width="86" height="50">
+    </a>
+
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#about" data-i18n="nav.about">Kona-ba Ami</a>
+      <a href="#objectives" data-i18n="nav.objectives">Objetivu</a>
+      <a href="#programs" data-i18n="nav.programs">Programa</a>
+      <a href="#agenda" data-i18n="nav.agenda" id="navAgenda" hidden>Ajenda</a>
+      <a href="#membership" data-i18n="nav.membership">Membru</a>
+      <a href="#structure" data-i18n="nav.structure">Estrutura</a>
+      <a href="#documents" data-i18n="nav.documents" id="navDocs" hidden>Dokumentu</a>
+      <a href="#news" data-i18n="nav.news">Notísia</a>
+      <a href="#contact" data-i18n="nav.contact">Kontaktu</a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang" id="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="tet" aria-pressed="true" title="Tetun">TET</button>
+        <button type="button" data-lang="pt" aria-pressed="false" title="Português">PT</button>
+        <button type="button" data-lang="en" aria-pressed="false" title="English">EN</button>
+        <button type="button" data-lang="id" aria-pressed="false" title="Bahasa Indonesia">ID</button>
+      </div>
+      <button class="icon-btn" id="themeBtn" type="button" data-i18n-aria="theme.toggle" aria-label="Toggle theme">
+        <svg class="ico ico-moon"><use href="#i-moon"/></svg>
+        <svg class="ico ico-sun"><use href="#i-sun"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm hide-sm" href="#membership"><span data-i18n="nav.join">Hakbesik An</span></a>
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav" data-i18n-aria="nav.menu" aria-label="Menu">
+        <svg class="ico"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<!-- ============ HERO ============ -->
+<section class="hero" id="top" data-px-root>
+  <div class="hero-bg" aria-hidden="true">
+    <svg class="arc arc-1" data-speed="-0.08" data-rot="0.01" viewBox="0 0 800 400"><path d="M20 400A380 380 0 0 1 780 400" fill="none" stroke="url(#arcGrad)" stroke-width="70" stroke-linecap="butt"/></svg>
+    <svg class="arc arc-2" data-speed="0.12" data-depth="14" viewBox="0 0 800 400"><path d="M20 400A380 380 0 0 1 780 400" fill="none" stroke="url(#arcGrad)" stroke-width="12" opacity=".55"/></svg>
+    <svg class="arc arc-3" data-speed="0.22" data-depth="26" viewBox="0 0 800 400"><path d="M20 400A380 380 0 0 1 780 400" fill="none" stroke="url(#arcGrad)" stroke-width="3" opacity=".7"/></svg>
+    <span class="orb orb-1" data-speed="0.18" data-depth="-20"></span>
+    <span class="orb orb-2" data-speed="0.32" data-depth="30"></span>
+    <span class="orb orb-3" data-speed="0.1" data-depth="-12"></span>
+    <div class="grid-dots" data-speed="0.06"></div>
+  </div>
+
+  <div class="container hero-in">
+    <div class="hero-copy">
+      <span class="badge reveal"><i class="dot"></i><span data-i18n="hero.badge">Asosiasaun profisionál TIK · Timor-Leste</span></span>
+      <h1 class="hero-title reveal" style="--d:.08s">
+        <span data-i18n="hero.title1">Hari'i futuru</span>
+        <span class="grad" data-i18n="hero.title2">dijitál</span>
+        <span data-i18n="hero.title3">Timor-Leste nian</span>
+      </h1>
+      <p class="hero-sub reveal" style="--d:.16s" data-i18n="hero.sub"></p>
+      <div class="hero-cta reveal" style="--d:.24s">
+        <a class="btn btn-primary" href="#membership"><span data-i18n="hero.cta1">Sai Membru</span><svg class="ico"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost" href="#about"><span data-i18n="hero.cta2">Hatene liu tan</span></a>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="logo-card" data-speed="0.04" data-depth="8">
+        <div class="glow"></div>
+        <img src="/assets/img/logo.png" alt="" width="420" height="244">
+      </div>
+      <div class="chip chip-1" data-speed="0.16" data-depth="22"><svg class="ico"><use href="#i-book"/></svg><span data-i18n="obj.1.t">Edukasaun</span></div>
+      <div class="chip chip-2" data-speed="0.28" data-depth="34"><svg class="ico"><use href="#i-search"/></svg><span data-i18n="obj.2.t">Peskiza</span></div>
+      <div class="chip chip-3" data-speed="0.1" data-depth="-18"><svg class="ico"><use href="#i-file"/></svg><span data-i18n="obj.4.t">Polítika</span></div>
+      <div class="chip chip-4" data-speed="0.22" data-depth="-28"><svg class="ico"><use href="#i-link"/></svg><span data-i18n="obj.5.t">Parseria</span></div>
+    </div>
+  </div>
+
+  <a class="scroll-cue" href="#about" aria-label="Scroll"><span class="mouse"><i></i></span><span data-i18n="hero.scroll">Rolar ba kraik</span></a>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="section" id="about">
+  <div class="container about-grid">
+    <div class="about-copy">
+      <span class="eyebrow reveal" data-i18n="about.eyebrow">Kona-ba Ami</span>
+      <h2 class="reveal" data-i18n="about.title"></h2>
+      <p class="lead reveal" data-i18n="about.lead"></p>
+      <p class="reveal" data-i18n="about.body"></p>
+      <p class="pin reveal"><svg class="ico"><use href="#i-pin"/></svg><span data-i18n="about.base">Sede iha Díli</span></p>
+    </div>
+    <div class="about-cards">
+      <article class="card vm reveal">
+        <div class="vm-ico"><svg class="ico"><use href="#i-eye"/></svg></div>
+        <h3 data-i18n="about.vision.t">Ami-nia Vizaun</h3>
+        <p data-i18n="about.vision.1"></p>
+        <p data-i18n="about.vision.2"></p>
+      </article>
+      <article class="card vm reveal" style="--d:.1s">
+        <div class="vm-ico"><svg class="ico"><use href="#i-compass"/></svg></div>
+        <h3 data-i18n="about.mission.t">Ami-nia Misaun</h3>
+        <ul class="ticks">
+          <li><svg class="ico"><use href="#i-check"/></svg><span data-i18n="about.mission.1"></span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span data-i18n="about.mission.2"></span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span data-i18n="about.mission.3"></span></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PARALLAX STATS BAND ============ -->
+<section class="band" data-px-root aria-label="AICT-TL">
+  <div class="band-bg" aria-hidden="true">
+    <svg class="band-arc b1" data-speed="0.25" viewBox="0 0 800 400"><path d="M20 400A380 380 0 0 1 780 400" fill="none" stroke="url(#arcGrad)" stroke-width="60"/></svg>
+    <svg class="band-arc b2" data-speed="-0.18" viewBox="0 0 800 400"><path d="M20 400A380 380 0 0 1 780 400" fill="none" stroke="url(#arcGrad)" stroke-width="10"/></svg>
+    <div class="grid-dots light" data-speed="0.12"></div>
+  </div>
+  <div class="container stats">
+    <div class="stat reveal"><b data-count="5">0</b><span data-i18n="stat.fins">Objetivu</span></div>
+    <div class="stat reveal" style="--d:.08s"><b data-count="8">0</b><span data-i18n="stat.principles">Prinsípiu</span></div>
+    <div class="stat reveal" style="--d:.16s"><b data-count="3">0</b><span data-i18n="stat.organs">Órgaun Sosiál</span></div>
+    <div class="stat reveal" style="--d:.24s"><b data-count="3">0</b><span data-i18n="stat.categories">Kategoria Membru</span></div>
+  </div>
+</section>
+
+<!-- ============ OBJECTIVES + PRINCIPLES ============ -->
+<section class="section" id="objectives">
+  <div class="container">
+    <header class="section-head center">
+      <span class="eyebrow reveal" data-i18n="obj.eyebrow">Ami-nia Objetivu</span>
+      <h2 class="reveal" data-i18n="obj.title"></h2>
+      <p class="reveal" data-i18n="obj.sub"></p>
+    </header>
+    <div class="obj-grid">
+      <article class="card obj reveal"><span class="num">01</span><div class="ico-box"><svg class="ico"><use href="#i-book"/></svg></div><h3 data-i18n="obj.1.t"></h3><p data-i18n="obj.1.d"></p></article>
+      <article class="card obj reveal" style="--d:.07s"><span class="num">02</span><div class="ico-box"><svg class="ico"><use href="#i-search"/></svg></div><h3 data-i18n="obj.2.t"></h3><p data-i18n="obj.2.d"></p></article>
+      <article class="card obj reveal" style="--d:.14s"><span class="num">03</span><div class="ico-box"><svg class="ico"><use href="#i-cpu"/></svg></div><h3 data-i18n="obj.3.t"></h3><p data-i18n="obj.3.d"></p></article>
+      <article class="card obj reveal" style="--d:.21s"><span class="num">04</span><div class="ico-box"><svg class="ico"><use href="#i-file"/></svg></div><h3 data-i18n="obj.4.t"></h3><p data-i18n="obj.4.d"></p></article>
+      <article class="card obj reveal" style="--d:.28s"><span class="num">05</span><div class="ico-box"><svg class="ico"><use href="#i-link"/></svg></div><h3 data-i18n="obj.5.t"></h3><p data-i18n="obj.5.d"></p></article>
+      <article class="card obj obj-values reveal" style="--d:.35s">
+        <h3 data-i18n="prin.title">Prinsípiu</h3>
+        <ul class="chips">
+          <li data-i18n="prin.1"></li><li data-i18n="prin.2"></li><li data-i18n="prin.3"></li><li data-i18n="prin.4"></li>
+          <li data-i18n="prin.5"></li><li data-i18n="prin.6"></li><li data-i18n="prin.7"></li><li data-i18n="prin.8"></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROGRAMS (dynamic) ============ -->
+<section class="section alt" id="programs">
+  <div class="container">
+    <header class="section-head center">
+      <span class="eyebrow reveal" data-i18n="prog.eyebrow">Programa</span>
+      <h2 class="reveal" data-i18n="prog.title"></h2>
+      <p class="reveal" data-i18n="prog.sub"></p>
+    </header>
+    <div class="prog-grid" id="programsGrid"></div>
+  </div>
+</section>
+
+<!-- ============ AGENDA (dynamic) ============ -->
+<section class="section" id="agenda" hidden>
+  <div class="container">
+    <header class="section-head center">
+      <span class="eyebrow reveal" data-i18n="agenda.eyebrow">Ajenda</span>
+      <h2 class="reveal" data-i18n="agenda.title"></h2>
+      <p class="reveal" data-i18n="agenda.sub"></p>
+    </header>
+    <div class="ev-grid" id="eventGrid"></div>
+    <h3 class="ev-past-h" id="eventPastH" data-i18n="agenda.past" hidden></h3>
+    <div class="ev-grid ev-past" id="eventPast"></div>
+  </div>
+</section>
+
+<!-- ============ MEMBERSHIP ============ -->
+<section class="section" id="membership">
+  <div class="container">
+    <header class="section-head center">
+      <span class="eyebrow reveal" data-i18n="mem.eyebrow">Membru</span>
+      <h2 class="reveal" data-i18n="mem.title"></h2>
+      <p class="reveal" data-i18n="mem.sub"></p>
+    </header>
+
+    <div class="mem-cats">
+      <article class="card cat reveal"><svg class="ico big"><use href="#i-star"/></svg><h3 data-i18n="mem.c1.t"></h3><p data-i18n="mem.c1.d"></p></article>
+      <article class="card cat reveal" style="--d:.08s"><svg class="ico big"><use href="#i-users"/></svg><h3 data-i18n="mem.c2.t"></h3><p data-i18n="mem.c2.d"></p></article>
+      <article class="card cat reveal" style="--d:.16s"><svg class="ico big"><use href="#i-landmark"/></svg><h3 data-i18n="mem.c3.t"></h3><p data-i18n="mem.c3.d"></p></article>
+    </div>
+
+    <div class="mem-grid">
+      <div class="rd reveal">
+        <h3 data-i18n="mem.rights">Direitu</h3>
+        <ul class="ticks">
+          <li><svg class="ico"><use href="#i-check"/></svg><span data-i18n="mem.r1"></span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span data-i18n="mem.r2"></span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span data-i18n="mem.r3"></span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span data-i18n="mem.r4"></span></li>
+        </ul>
+        <h3 data-i18n="mem.duties">Devér</h3>
+        <ul class="ticks">
+          <li><svg class="ico"><use href="#i-check"/></svg><span data-i18n="mem.d1"></span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span data-i18n="mem.d2"></span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span data-i18n="mem.d3"></span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span data-i18n="mem.d4"></span></li>
+        </ul>
+      </div>
+
+      <aside class="card portal reveal" id="portalCard" style="--d:.1s">
+        <div class="ico-box"><svg class="ico"><use href="#i-card"/></svg></div>
+        <h3 data-i18n="mem.portal.title">Aplikasaun membru online</h3>
+        <p data-i18n="mem.portal.desc"></p>
+        <ul class="ticks">
+          <li><svg class="ico"><use href="#i-check"/></svg><span data-i18n="mem.portal.f1"></span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span data-i18n="mem.portal.f2"></span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span data-i18n="mem.portal.f3"></span></li>
+        </ul>
+        <a class="btn btn-primary" id="portalBtn" href="#" target="_blank" rel="noopener"><span data-i18n="mem.portal.btn">Loke Portal Membru</span><svg class="ico"><use href="#i-arrow"/></svg></a>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STRUCTURE ============ -->
+<section class="section dark" id="structure" data-px-root>
+  <div class="band-bg" aria-hidden="true">
+    <svg class="band-arc b3" data-speed="0.15" viewBox="0 0 800 400"><path d="M20 400A380 380 0 0 1 780 400" fill="none" stroke="url(#arcGrad)" stroke-width="40"/></svg>
+  </div>
+  <div class="container">
+    <header class="section-head center">
+      <span class="eyebrow reveal" data-i18n="org.eyebrow">Estrutura</span>
+      <h2 class="reveal" data-i18n="org.title"></h2>
+      <p class="reveal" data-i18n="org.sub"></p>
+    </header>
+    <div class="org-grid">
+      <article class="card org reveal">
+        <div class="ico-box"><svg class="ico"><use href="#i-landmark"/></svg></div>
+        <h3 data-i18n="org.ga.t"></h3><p data-i18n="org.ga.d"></p>
+      </article>
+      <article class="card org reveal" style="--d:.08s">
+        <div class="ico-box"><svg class="ico"><use href="#i-compass"/></svg></div>
+        <h3 data-i18n="org.board.t"></h3><p data-i18n="org.board.d"></p>
+        <ul class="seats">
+          <li data-i18n="org.roles.president"></li><li data-i18n="org.roles.vp1"></li><li data-i18n="org.roles.vp2"></li>
+          <li data-i18n="org.roles.secretary"></li><li data-i18n="org.roles.vsecretary"></li>
+        </ul>
+      </article>
+      <article class="card org reveal" style="--d:.16s">
+        <div class="ico-box"><svg class="ico"><use href="#i-eye"/></svg></div>
+        <h3 data-i18n="org.fiscal.t"></h3><p data-i18n="org.fiscal.d"></p>
+      </article>
+    </div>
+    <div class="team" id="teamWrap" hidden>
+      <h3 class="team-title" data-i18n="org.team">Ekipa</h3>
+      <div class="team-grid" id="teamGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PARTNERS (dynamic, hidden if none) ============ -->
+<section class="section partners" id="partners" hidden>
+  <div class="container">
+    <header class="section-head center">
+      <span class="eyebrow" data-i18n="partners.eyebrow">Parseiru</span>
+      <h2 data-i18n="partners.title"></h2>
+    </header>
+    <ul class="partner-row" id="partnerRow"></ul>
+  </div>
+</section>
+
+<!-- ============ DOCUMENTS (dynamic) ============ -->
+<section class="section" id="documents" hidden>
+  <div class="container">
+    <header class="section-head center">
+      <span class="eyebrow reveal" data-i18n="docs.eyebrow">Dokumentu</span>
+      <h2 class="reveal" data-i18n="docs.title"></h2>
+      <p class="reveal" data-i18n="docs.sub"></p>
+    </header>
+    <div class="doc-groups" id="docGroups"></div>
+  </div>
+</section>
+
+<!-- ============ NEWS (dynamic) ============ -->
+<section class="section alt" id="news">
+  <div class="container">
+    <header class="section-head center">
+      <span class="eyebrow reveal" data-i18n="news.eyebrow">Notísia</span>
+      <h2 class="reveal" data-i18n="news.title"></h2>
+      <p class="reveal" data-i18n="news.sub"></p>
+    </header>
+    <div class="news-grid" id="newsGrid"></div>
+    <p class="empty" id="newsEmpty" data-i18n="news.empty" hidden></p>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="section" id="contact">
+  <div class="container contact-grid">
+    <div class="contact-copy">
+      <span class="eyebrow reveal" data-i18n="contact.eyebrow">Kontaktu</span>
+      <h2 class="reveal" data-i18n="contact.title"></h2>
+      <p class="reveal" data-i18n="contact.sub"></p>
+      <ul class="contact-list reveal" id="contactList"></ul>
+      <ul class="social reveal" id="socialList"></ul>
+    </div>
+    <form class="card form reveal" id="contactForm" novalidate style="--d:.1s">
+      <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="row2">
+        <label class="field"><span data-i18n="contact.f.name"></span><input name="name" required maxlength="120" autocomplete="name"></label>
+        <label class="field"><span data-i18n="contact.f.email"></span><input name="email" type="email" required maxlength="190" autocomplete="email"></label>
+      </div>
+      <label class="field"><span data-i18n="contact.f.subject"></span><input name="subject" maxlength="160"></label>
+      <label class="field"><span data-i18n="contact.f.message"></span><textarea name="message" required rows="5" minlength="5" maxlength="4000"></textarea></label>
+      <label class="check"><input type="checkbox" name="consent" required><span><span data-i18n="consent.pre"></span> <a href="/privacy" target="_blank" rel="noopener" data-i18n="consent.link"></a> <span data-i18n="consent.post"></span></span></label>
+      <button class="btn btn-primary" type="submit"><span data-i18n="contact.f.send">Haruka mensajen</span><svg class="ico"><use href="#i-arrow"/></svg></button>
+      <p class="form-msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="container foot-in">
+    <div class="foot-brand">
+      <span class="logo-chip"><img src="/assets/img/logo.png" alt="AICT-TL" width="96" height="56"></span>
+      <p data-i18n="footer.tag"></p>
+    </div>
+    <nav class="foot-links" aria-label="Footer">
+      <b data-i18n="footer.links">Ligasaun</b>
+      <a href="#about" data-i18n="nav.about"></a>
+      <a href="#programs" data-i18n="nav.programs"></a>
+      <a href="#membership" data-i18n="nav.membership"></a>
+      <a href="#news" data-i18n="nav.news"></a>
+      <a href="#contact" data-i18n="nav.contact"></a>
+    </nav>
+  </div>
+  <div class="container foot-bottom">
+    <span>© <span id="year"></span> AICT-TL. <span data-i18n="footer.rights"></span></span>
+    <span class="foot-bl"><a href="/privacy" data-i18n="footer.privacy">Polítika Privasidade</a><a href="/admin/" data-i18n="footer.admin">Painél Administrasaun</a></span>
+  </div>
+</footer>
+
+<!-- ============ NEWS MODAL ============ -->
+<dialog class="modal" id="newsModal" aria-labelledby="nmTitle">
+  <article class="modal-in">
+    <button class="icon-btn modal-x" id="nmClose" type="button" data-i18n-aria="news.close" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
+    <img class="nm-img" id="nmImg" alt="" hidden>
+    <time class="nm-date" id="nmDate"></time>
+    <h2 id="nmTitle"></h2>
+    <div class="nm-body" id="nmBody"></div>
+  </article>
+</dialog>
+
+<!-- ============ EVENT MODAL ============ -->
+<dialog class="modal" id="eventModal" aria-labelledby="evTitle">
+  <article class="modal-in">
+    <button class="icon-btn modal-x" id="evClose" type="button" data-i18n-aria="event.close" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
+    <img class="nm-img" id="evImg" alt="" hidden>
+    <time class="nm-date" id="evDate"></time>
+    <h2 id="evTitle"></h2>
+    <ul class="ev-facts" id="evFacts"></ul>
+    <div class="nm-body" id="evBody"></div>
+    <div class="ev-actions" id="evActions"></div>
+    <form class="ev-form" id="evForm" novalidate hidden>
+      <h3 data-i18n="event.formTitle"></h3>
+      <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="row2">
+        <label class="field"><span data-i18n="event.f.name"></span><input name="name" required maxlength="120" autocomplete="name"></label>
+        <label class="field"><span data-i18n="event.f.email"></span><input name="email" type="email" required maxlength="190" autocomplete="email"></label>
+      </div>
+      <div class="row2">
+        <label class="field"><span data-i18n="event.f.phone"></span><input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
+        <label class="field"><span data-i18n="event.f.org"></span><input name="organization" maxlength="160" autocomplete="organization"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="consent" required><span><span data-i18n="consent.pre"></span> <a href="/privacy" target="_blank" rel="noopener" data-i18n="consent.link"></a> <span data-i18n="consent.post"></span></span></label>
+      <button class="btn btn-primary" type="submit"><span data-i18n="event.submit"></span><svg class="ico"><use href="#i-arrow"/></svg></button>
+      <p class="form-msg" role="status" aria-live="polite"></p>
+    </form>
+  </article>
+</dialog>
+
+<!-- ============ CANCEL REGISTRATION (link from the confirmation e-mail: #cancel/<token>) ============ -->
+<dialog class="modal modal-sm" id="cancelModal" aria-labelledby="cnTitle">
+  <article class="modal-in cn-in">
+    <h2 id="cnTitle" data-i18n="cancel.title"></h2>
+    <p id="cnText" data-i18n="cancel.text"></p>
+    <div class="ev-actions">
+      <button class="btn btn-primary" id="cnYes" type="button"><span data-i18n="cancel.confirm"></span></button>
+      <button class="btn btn-ghost" id="cnNo" type="button"><span data-i18n="cancel.keep"></span></button>
+    </div>
+    <p class="form-msg" id="cnMsg" role="status" aria-live="polite"></p>
+  </article>
+</dialog>
+
+<button class="to-top" id="toTop" type="button" data-i18n-aria="totop" aria-label="Back to top" hidden>
+  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  <svg class="to-top-ring" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/></svg>
+</button>
+
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

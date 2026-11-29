@@ -1,0 +1,33 @@
+{
+  "name": "aict-tl-website",
+  "version": "1.0.0",
+  "description": "AICT-TL website: landing page, API and admin dashboard",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zovoranexia/aict-tl.git"
+  },
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/zovoranexia/aict-tl/issues"
+  },
+  "homepage": "https://github.com/zovoranexia/aict-tl#readme",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "express": "^4.22.3",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  }
+}
