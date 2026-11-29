@@ -171,6 +171,14 @@
     const soc = [['facebook', 'fb'], ['instagram', 'ig'], ['linkedin', 'in'], ['youtube', 'yt']]
       .filter(([k]) => s[k]).map(([k, ic]) => h('li', {}, h('a', { href: s[k], target: '_blank', rel: 'noopener noreferrer', 'aria-label': k }, icon(ic))));
     $('#socialList').replaceChildren(...soc);
+    // footer: the same details, so the bottom of the page is never an empty strip
+    const fc = [];
+    if (addr) fc.push(h('li', {}, icon('pin'), h('span', { text: addr })));
+    if (phones.length) fc.push(h('li', {}, icon('phone'), h('span', {}, ...phones.flatMap((p, i) => [i ? ' · ' : '', h('a', { href: 'tel:' + p.replace(/[^+\d]/g, ''), text: p })]))));
+    if (s.email) fc.push(h('li', {}, icon('mail'), h('a', { href: 'mailto:' + s.email, text: s.email })));
+    $('#footContact').replaceChildren(...fc);
+    $('#footSocial').replaceChildren(...[['facebook', 'fb'], ['instagram', 'ig'], ['linkedin', 'in'], ['youtube', 'yt']]
+      .filter(([k]) => s[k]).map(([k, ic]) => h('li', {}, h('a', { href: s[k], target: '_blank', rel: 'noopener noreferrer', 'aria-label': k }, icon(ic)))));
   }
 
 
@@ -210,6 +218,7 @@
     $('#eventPastH').hidden = past.length === 0;
     $('#agenda').hidden = list.length === 0;
     $('#navAgenda').hidden = list.length === 0;
+    $('#footAgenda').hidden = list.length === 0;
     if (evModal.open && currentEvent) { currentEvent = list.find((e) => e.slug === currentEvent.slug) || currentEvent; }
   }
   const evBySlug = (slug) => (state.content?.events || []).find((e) => e.slug === slug);
@@ -317,6 +326,7 @@
         h('span', { class: 'doc-dl' }, icon('download'), t('docs.download'))))))));
     $('#documents').hidden = list.length === 0;
     $('#navDocs').hidden = list.length === 0;
+    $('#footDocs').hidden = list.length === 0;
   }
 
   /* ---------- News modal (deep-linkable: #news/<slug>) ---------- */

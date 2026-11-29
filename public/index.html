@@ -407,19 +407,32 @@
     <div class="foot-brand">
       <span class="logo-chip"><img src="/assets/img/logo.png" alt="AICT-TL" width="96" height="56"></span>
       <p data-i18n="footer.tag"></p>
+      <ul class="social" id="footSocial"></ul>
     </div>
     <nav class="foot-links" aria-label="Footer">
       <b data-i18n="footer.links">Ligasaun</b>
       <a href="#about" data-i18n="nav.about"></a>
+      <a href="#objectives" data-i18n="nav.objectives"></a>
       <a href="#programs" data-i18n="nav.programs"></a>
       <a href="#membership" data-i18n="nav.membership"></a>
+      <a href="#structure" data-i18n="nav.structure"></a>
+    </nav>
+    <nav class="foot-links" aria-label="Footer, more">
+      <b data-i18n="footer.more">Informasaun</b>
+      <a href="#agenda" id="footAgenda" data-i18n="nav.agenda" hidden></a>
+      <a href="#documents" id="footDocs" data-i18n="nav.documents" hidden></a>
       <a href="#news" data-i18n="nav.news"></a>
       <a href="#contact" data-i18n="nav.contact"></a>
+      <a href="/privacy" data-i18n="footer.privacy"></a>
     </nav>
+    <div class="foot-links foot-contact">
+      <b data-i18n="nav.contact">Kontaktu</b>
+      <ul id="footContact"></ul>
+    </div>
   </div>
   <div class="container foot-bottom">
     <span>© <span id="year"></span> AICT-TL. <span data-i18n="footer.rights"></span></span>
-    <span class="foot-bl"><a href="/privacy" data-i18n="footer.privacy">Polítika Privasidade</a><a href="/admin/" data-i18n="footer.admin">Painél Administrasaun</a></span>
+    <a href="/admin/" data-i18n="footer.admin">Painél Administrasaun</a>
   </div>
 </footer>
 
