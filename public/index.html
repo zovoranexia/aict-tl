@@ -192,15 +192,16 @@
 <!-- ============ PARALLAX STATS BAND ============ -->
 <section class="band" data-px-root aria-label="AICT-TL">
   <div class="band-bg" aria-hidden="true">
-    <svg class="band-arc b1" data-speed="0.25" viewBox="0 0 800 400"><path d="M20 400A380 380 0 0 1 780 400" fill="none" stroke="url(#arcGrad)" stroke-width="60"/></svg>
-    <svg class="band-arc b2" data-speed="-0.18" viewBox="0 0 800 400"><path d="M20 400A380 380 0 0 1 780 400" fill="none" stroke="url(#arcGrad)" stroke-width="10"/></svg>
-    <div class="grid-dots light" data-speed="0.12"></div>
+    <svg class="band-arc b1" data-speed="0.2" data-rot="0.008" viewBox="0 0 800 400"><path d="M20 400A380 380 0 0 1 780 400" fill="none" stroke="url(#arcGrad)" stroke-width="60"/></svg>
+    <svg class="band-arc b2" data-speed="-0.14" data-rot="-0.01" viewBox="0 0 800 400"><path d="M20 400A380 380 0 0 1 780 400" fill="none" stroke="url(#arcGrad)" stroke-width="10"/></svg>
+    <svg class="band-arc b4" data-speed="0.3" data-rot="0.014" viewBox="0 0 800 400"><path d="M20 400A380 380 0 0 1 780 400" fill="none" stroke="url(#arcGrad)" stroke-width="3"/></svg>
+    <div class="grid-dots light" data-speed="0.18"></div>
   </div>
   <div class="container stats">
-    <div class="stat reveal"><b data-count="5">0</b><span data-i18n="stat.fins">Objetivu</span></div>
-    <div class="stat reveal" style="--d:.08s"><b data-count="8">0</b><span data-i18n="stat.principles">Prinsípiu</span></div>
-    <div class="stat reveal" style="--d:.16s"><b data-count="3">0</b><span data-i18n="stat.organs">Órgaun Sosiál</span></div>
-    <div class="stat reveal" style="--d:.24s"><b data-count="3">0</b><span data-i18n="stat.categories">Kategoria Membru</span></div>
+    <div class="stat reveal"><b data-count="5" data-speed="0.02">0</b><span data-i18n="stat.fins">Objetivu</span></div>
+    <div class="stat reveal" style="--d:.08s"><b data-count="8" data-speed="0.05">0</b><span data-i18n="stat.principles">Prinsípiu</span></div>
+    <div class="stat reveal" style="--d:.16s"><b data-count="3" data-speed="0.03">0</b><span data-i18n="stat.organs">Órgaun Sosiál</span></div>
+    <div class="stat reveal" style="--d:.24s"><b data-count="3" data-speed="0.06">0</b><span data-i18n="stat.categories">Kategoria Membru</span></div>
   </div>
 </section>
 
@@ -306,7 +307,9 @@
 <!-- ============ STRUCTURE ============ -->
 <section class="section dark" id="structure" data-px-root>
   <div class="band-bg" aria-hidden="true">
-    <svg class="band-arc b3" data-speed="0.15" viewBox="0 0 800 400"><path d="M20 400A380 380 0 0 1 780 400" fill="none" stroke="url(#arcGrad)" stroke-width="40"/></svg>
+    <svg class="band-arc b3" data-speed="0.2" data-rot="0.01" viewBox="0 0 800 400"><path d="M20 400A380 380 0 0 1 780 400" fill="none" stroke="url(#arcGrad)" stroke-width="40"/></svg>
+    <svg class="band-arc b5" data-speed="-0.16" data-rot="-0.012" viewBox="0 0 800 400"><path d="M20 400A380 380 0 0 1 780 400" fill="none" stroke="url(#arcGrad)" stroke-width="6"/></svg>
+    <div class="grid-dots light" data-speed="0.14"></div>
   </div>
   <div class="container">
     <header class="section-head center">
@@ -315,11 +318,11 @@
       <p class="reveal" data-i18n="org.sub"></p>
     </header>
     <div class="org-grid">
-      <article class="card org reveal">
+      <article class="card org reveal" data-speed="0.03" data-prop="translate">
         <div class="ico-box"><svg class="ico"><use href="#i-landmark"/></svg></div>
         <h3 data-i18n="org.ga.t"></h3><p data-i18n="org.ga.d"></p>
       </article>
-      <article class="card org reveal" style="--d:.08s">
+      <article class="card org reveal" style="--d:.08s" data-speed="-0.03" data-prop="translate">
         <div class="ico-box"><svg class="ico"><use href="#i-compass"/></svg></div>
         <h3 data-i18n="org.board.t"></h3><p data-i18n="org.board.d"></p>
         <ul class="seats">
@@ -327,7 +330,7 @@
           <li data-i18n="org.roles.secretary"></li><li data-i18n="org.roles.vsecretary"></li>
         </ul>
       </article>
-      <article class="card org reveal" style="--d:.16s">
+      <article class="card org reveal" style="--d:.16s" data-speed="0.03" data-prop="translate">
         <div class="ico-box"><svg class="ico"><use href="#i-eye"/></svg></div>
         <h3 data-i18n="org.fiscal.t"></h3><p data-i18n="org.fiscal.d"></p>
       </article>

@@ -478,7 +478,7 @@
       const tick = (now) => {
         const p = Math.min(1, (now - t0) / 1400);
         el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
-        if (p < 1) requestAnimationFrame(tick);
+        if (p < 1) requestAnimationFrame(tick); else en.target.classList.add('done');
       };
       requestAnimationFrame(tick);
     }
@@ -491,6 +491,8 @@
      ========================================================= */
   const layers = $$('[data-speed]').map((el) => ({
     el, root: el.closest('[data-px-root]'), speed: +el.dataset.speed, depth: +(el.dataset.depth || 0), rot: +(el.dataset.rot || 0),
+    // data-prop="translate": use the independent `translate` property so reveal/hover `transform`s keep working
+    indep: el.dataset.prop === 'translate',
   })).filter((l) => l.root);
   let mx = 0, my = 0, tmx = 0, tmy = 0, queued = false;
   function frame() {
@@ -503,6 +505,7 @@
       if (r.bottom < -300 || r.top > vh + 300) continue;
       const delta = r.top + r.height / 2 - vh / 2;
       const x = mx * l.depth, y = -delta * l.speed + my * l.depth;
+      if (l.indep) { l.el.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`; continue; }
       l.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)${l.rot ? ` rotate(${(delta * l.rot).toFixed(2)}deg)` : ''}`;
     }
     if (Math.abs(tmx - mx) > 0.002 || Math.abs(tmy - my) > 0.002) request();
