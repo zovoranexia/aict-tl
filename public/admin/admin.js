@@ -578,7 +578,7 @@
       image: imageField('Cover image', row?.image),
     };
     const status = selectField('Status', [['draft', 'Draft'], ['published', 'Published']], row?.status || 'draft');
-    const cats = await api('/admin/news-categories');
+    const cats = await api('/admin/news-categories').catch(() => []); // the editor still opens if categories are unavailable
     const catSel = h('select', {}, h('option', { value: '', text: 'No category' }), cats.map((c) => h('option', { value: String(c.id), translate: 'no', text: loc(c.name) })));
     catSel.value = row ? (row.category_id ? String(row.category_id) : '') : (cats[0] ? String(cats[0].id) : '');
     const category = { el: h('label', { class: 'field' }, h('span', { text: 'Category' }), catSel, h('a', { class: 'muted post-managecat', href: '#/news-categories', text: 'Manage categories' })), get: () => catSel.value };
