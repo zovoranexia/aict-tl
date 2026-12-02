@@ -134,7 +134,10 @@ td.act { white-space: nowrap; text-align: right; display: table-cell; } td.act .
 .rte .i18n-tabs .sp { flex: 1; }
 .i18n-tabs .rte-mode { flex: none; padding: .38rem .75rem; background: transparent; color: var(--muted); letter-spacing: .02em; font-size: .75rem; }
 .i18n-tabs .rte-mode.on { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
-.rte-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 1px; padding: 6px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.rte.i18n { overflow: visible; } /* no inner scroll box: the dialog scrolls, the toolbar stays on top */
+.rte .i18n-tabs { border-radius: 12px 12px 0 0; }
+.rte-foot { border-radius: 0 0 12px 12px; }
+.rte-tools { position: sticky; top: 0; z-index: 3; box-shadow: 0 6px 12px -10px rgba(23, 24, 31, .45); display: flex; flex-wrap: wrap; align-items: center; gap: 1px; padding: 6px; background: var(--surface); border-bottom: 1px solid var(--line); }
 .rte-tools.off { opacity: .5; }
 .rte-b { width: 32px; height: 32px; display: inline-grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--text); font-size: .95rem; padding: 0; }
 .rte-b:hover:not(:disabled) { background: var(--surface-2); }
@@ -148,7 +151,7 @@ td.act { white-space: nowrap; text-align: right; display: table-cell; } td.act .
 .rte-pop input { border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: .5rem .7rem; font-weight: 500; }
 .rte-pop input:focus { outline: 2px solid var(--orange); }
 .rte-pop .thumb { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; }
-.rte-area { position: relative; min-height: 340px; max-height: 62vh; overflow: auto; padding: 1rem 1.15rem; background: var(--surface-2); font-size: 1rem; line-height: 1.7; outline: none; word-wrap: break-word; }
+.rte-area { position: relative; min-height: 340px; overflow: visible; padding: 1rem 1.15rem; background: var(--surface-2); font-size: 1rem; line-height: 1.7; outline: none; word-wrap: break-word; }
 .rte-area:focus { background: var(--surface); }
 .rte-pane { position: relative; }
 .rte-ph { display: none; position: absolute; top: 1rem; left: 1.15rem; color: var(--muted); pointer-events: none; }
@@ -166,7 +169,7 @@ td.act { white-space: nowrap; text-align: right; display: table-cell; } td.act .
 .rte-area .ta-center, .rte-area [style*="text-align: center"] { text-align: center; }
 .rte-area .ta-right, .rte-area [style*="text-align: right"] { text-align: right; }
 .rte-area .ta-justify, .rte-area [style*="text-align: justify"] { text-align: justify; }
-.rte-code { min-height: 340px; max-height: 62vh; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace !important; font-size: .85rem !important; line-height: 1.55; }
+.rte-code { min-height: 340px; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace !important; font-size: .85rem !important; line-height: 1.55; }
 .rte-foot { padding: .35rem .9rem; border-top: 1px solid var(--line); background: var(--surface); font-size: .78rem; color: var(--muted); }
 
 .lbl { display: block; font-weight: 600; font-size: .84rem; margin-bottom: .35rem; }
