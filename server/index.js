@@ -56,7 +56,11 @@ app.use('/uploads', (req, res, next) => {
 app.use('/uploads', express.static(process.env.UPLOAD_DIR || path.join(__dirname, '..', 'uploads'), {
   maxAge: '7d', index: false, setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff'),
 }));
-app.use(express.static(path.join(__dirname, '..', 'public'), { maxAge: isProd ? '1h' : 0, extensions: ['html'] }));
+app.use(express.static(path.join(__dirname, '..', 'public'), {
+  maxAge: isProd ? '1h' : 0, extensions: ['html'],
+  // the dashboard must pick up a new version right after an update: always revalidate (ETag keeps it cheap)
+  setHeaders: (res, file) => { if (/[\\/]admin[\\/]/.test(file)) res.set('Cache-Control', 'no-cache'); },
+}));
 
 /* ---- Errors ---- */
 // eslint-disable-next-line no-unused-vars
