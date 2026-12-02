@@ -437,5 +437,18 @@
  "Insert": "Sisipkan",
  "Alternative text (describe the image)": "Teks alternatif (jelaskan gambar)",
  "Enter a valid link: https://…, mailto: or a path starting with /": "Masukkan tautan yang valid: https://…, mailto: atau jalur yang diawali /",
- "Word count: {0}": "Jumlah kata: {0}"
+ "Word count: {0}": "Jumlah kata: {0}",
+ "Publishing": "Penerbitan",
+ "Save draft": "Simpan draf",
+ "Publish": "Terbitkan",
+ "Update": "Perbarui",
+ "Drafts are visible to staff only.": "Draf hanya terlihat oleh staf.",
+ "Published: {0}": "Diterbitkan: {0}",
+ "Not published yet": "Belum diterbitkan",
+ "Visible to everyone on the website.": "Terlihat oleh semua orang di website.",
+ "Back to news": "Kembali ke berita",
+ "View on website": "Lihat di website",
+ "Write in at least one language. A language left empty shows the text of another language (Tetum first).": "Tulis dalam sedikitnya satu bahasa. Bahasa yang dikosongkan menampilkan teks bahasa lain (Tetun lebih dulu).",
+ "You have unsaved changes. Leave this page?": "Ada perubahan yang belum disimpan. Tinggalkan halaman ini?",
+ "Leave": "Tinggalkan"
 }

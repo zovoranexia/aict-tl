@@ -71,8 +71,41 @@
   }
 
   /* ---------------- form fields ---------------- */
-  function i18nField(label, value = {}, { multiline = false, rows = 4 } = {}) {
+  /* A shared language switch for a whole form (used by the full-page news editor): the fields hide their own
+     tabs, follow `active`, and report which languages they have text in so the bar can show the green dots. */
+  function langSync(initial = LANGS[0][0]) {
+    const s = { active: initial, subs: [], probes: [], bumpers: [] };
+    s.on = (f) => s.subs.push(f);
+    s.reg = (has) => s.probes.push(has);
+    s.set = (l) => { s.active = l; s.subs.forEach((f) => f(l)); };
+    s.has = (l) => s.probes.some((p) => p(l));
+    let t = null;
+    s.bump = () => { clearTimeout(t); t = setTimeout(() => s.bumpers.forEach((f) => f()), 300); }; // debounced: cheap while typing
+    return s;
+  }
+  function langBar(sync) {
+    const bar = h('div', { class: 'i18n-tabs post-langs', role: 'tablist' });
+    const btns = {};
+    const paint = () => { for (const [l] of LANGS) { btns[l].classList.toggle('on', l === sync.active); btns[l].setAttribute('aria-selected', String(l === sync.active)); btns[l].classList.toggle('filled', l !== sync.active && sync.has(l)); } };
+    LANGS.forEach(([l, name]) => { btns[l] = h('button', { type: 'button', role: 'tab', text: name, onclick: () => { sync.set(l); paint(); } }); bar.append(btns[l]); });
+    sync.bumpers.push(paint);
+    return { el: bar, paint };
+  }
+  function i18nField(label, value = {}, { multiline = false, rows = 4, sync, cls } = {}) {
     const vals = { tet: '', pt: '', en: '', id: '', ...(value || {}) };
+    if (sync) {
+      const inputs = {};
+      const wrapS = h('div', { class: 'field' }, h('span', { text: label }));
+      LANGS.forEach(([l, name]) => {
+        const el = multiline ? h('textarea', { rows, 'aria-label': `${label} (${name})` }) : h('input', { type: 'text', 'aria-label': `${label} (${name})`, class: cls });
+        el.value = vals[l]; el.hidden = l !== sync.active;
+        el.addEventListener('input', () => sync.bump());
+        inputs[l] = el; wrapS.append(el);
+      });
+      sync.on((l) => { for (const [k] of LANGS) inputs[k].hidden = k !== l; });
+      sync.reg((l) => !!inputs[l].value.trim());
+      return { el: wrapS, get: () => Object.fromEntries(LANGS.map(([l]) => [l, inputs[l].value])) };
+    }
     const inputs = {};
     const tabs = h('div', { class: 'i18n-tabs', role: 'tablist' });
     const box = h('div', { class: 'i18n' }, tabs);
@@ -156,10 +189,10 @@
     s.innerHTML = ED_ICONS[name]; // static strings above, never user data
     return s;
   }
-  function richI18nField(label, value = {}, format = 'html') {
+  function richI18nField(label, value = {}, format = 'html', { sync } = {}) {
     const vals = { tet: '', pt: '', en: '', id: '', ...(value || {}) };
     const areas = {}, codes = {}, panes = {}, tabBtns = {};
-    let active = LANGS[0][0], codeMode = false, saved = null;
+    let active = sync ? sync.active : LANGS[0][0], codeMode = false, saved = null;
     const area = () => areas[active];
 
     const tabs = h('div', { class: 'i18n-tabs', role: 'tablist' });
@@ -168,7 +201,7 @@
     const count = h('span', { class: 'rte-count' });
     const stack = h('div', { class: 'rte-stack' });
     const tools = h('div', { class: 'rte-tools', role: 'toolbar', 'aria-label': 'Format' });
-    const box = h('div', { class: 'i18n rte' }, tabs, tools, stack, h('div', { class: 'rte-foot' }, count));
+    const box = h('div', { class: 'i18n rte' }, sync ? null : tabs, tools, stack, h('div', { class: 'rte-foot' }, count));
     const wrap = h('div', {}, h('span', { class: 'lbl', text: label }), box);
 
     const inArea = () => { const s = getSelection(); return s && s.rangeCount && area().contains(s.anchorNode) ? s : null; };
@@ -179,7 +212,8 @@
       const text = codeMode ? codes[active].value.replace(/<[^>]*>/g, ' ') : area().textContent;
       const n = (text.match(/\S+/g) || []).length;
       count.textContent = `Word count: ${n}`;
-      for (const [l] of LANGS) tabBtns[l].classList.toggle('filled', !isEmpty(l));
+      if (tabBtns[active]) tabBtns[active].classList.toggle('filled', !isEmpty(active));
+      if (sync) sync.bump();
       area().classList.toggle('is-empty', !area().textContent.trim() && !area().querySelector('img'));
     }
     function cmd(name, arg) {
@@ -208,17 +242,24 @@
       });
       a.addEventListener('drop', (e) => { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) e.preventDefault(); });
       c.addEventListener('input', refresh);
-      const pane = h('div', { class: 'rte-pane', hidden: idx !== 0 }, a, h('div', { class: 'rte-ph', 'aria-hidden': 'true', text: 'Write the article here…' }), c); // real text node so the dashboard translator can translate it
+      const pane = h('div', { class: 'rte-pane', hidden: l !== active }, a, h('div', { class: 'rte-ph', 'aria-hidden': 'true', text: 'Write the article here…' }), c); // real text node so the dashboard translator can translate it
       areas[l] = a; codes[l] = c; panes[l] = pane; stack.append(pane);
+      if (sync) return; // the shared language bar does the switching
       const b = h('button', { type: 'button', role: 'tab', 'aria-selected': idx === 0 ? 'true' : 'false', class: idx === 0 ? 'on' : '', text: name, onclick: () => {
-        remember(); active = l; saved = null;
-        for (const [k] of LANGS) panes[k].hidden = k !== l;
+        switchTo(l);
         [...tabs.querySelectorAll('[role=tab]')].forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); });
-        (codeMode ? codes[l] : areas[l]).focus(); refresh(); syncState();
+        (codeMode ? codes[l] : areas[l]).focus();
       } });
       tabBtns[l] = b; tabs.append(b);
     });
-    tabs.append(h('span', { class: 'sp' }), modeVisual, modeCode);
+    function switchTo(l) {
+      remember(); active = l; saved = null;
+      for (const [k] of LANGS) panes[k].hidden = k !== l;
+      refresh(); syncState();
+    }
+    function markAll() { for (const [l] of LANGS) if (tabBtns[l]) tabBtns[l].classList.toggle('filled', !isEmpty(l)); }
+    if (sync) { sync.on(switchTo); sync.reg((l) => !isEmpty(l)); }
+    else tabs.append(h('span', { class: 'sp' }), modeVisual, modeCode);
 
     /* ---- Visual / Code ---- */
     const pretty = (s) => s.replace(/(<\/(?:p|h[234]|li|ul|ol|blockquote)>|<hr>)/g, '$1\n').trim();
@@ -232,7 +273,7 @@
       codeMode = code;
       modeVisual.classList.toggle('on', !code); modeCode.classList.toggle('on', code);
       tools.classList.toggle('off', code);
-      tools.querySelectorAll('button,select').forEach((x) => { x.disabled = code || x.dataset.locked === '1'; });
+      tools.querySelectorAll('button,select').forEach((x) => { if (!x.dataset.keep) x.disabled = code || x.dataset.locked === '1'; });
       (code ? codes[active] : areas[active]).focus(); refresh();
     }
     modeVisual.addEventListener('click', () => setMode(false));
@@ -340,8 +381,9 @@
       if (e.key === 'Enter') { e.preventDefault(); insertImage(); }
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); imgPop.hidden = true; restore(); }
     });
+    if (sync) { modeVisual.dataset.keep = '1'; modeCode.dataset.keep = '1'; tools.append(h('span', { class: 'sp' }), modeVisual, modeCode); }
     tools.after(linkPop, imgPop, fileIn);
-    refresh();
+    refresh(); markAll();
 
     return {
       el: wrap,
@@ -509,21 +551,82 @@
       { label: 'Status', render: (r) => badge(r.status, r.status === 'published' ? 'ok' : 'warn') },
       { label: 'Published', render: (r) => fmtD(r.published_at) },
     ],
-    openForm(row, reload) {
-      const f = {
-        title: i18nField('Title', row?.title),
-        excerpt: i18nField('Excerpt (shown on the card)', row?.excerpt, { multiline: true, rows: 2 }),
-        body: richI18nField('Body', row?.body, row?.body_format || 'html'),
-        image: imageField('Cover image', row?.image),
-        status: selectField('Status', [['draft', 'Draft'], ['published', 'Published']], row?.status || 'draft'),
-      };
-      if (!can('news.publish')) { f.status.input.disabled = true; f.status.el.append(h('small', { class: 'muted', text: 'You need the news.publish permission to change this.' })); }
-      formDialog(row ? 'Edit news' : 'New news', f, async (v) => {
-        await api(row ? `/admin/news/${row.id}` : '/admin/news', { method: row ? 'PUT' : 'POST', body: v });
-        toast('Saved'); reload();
-      }, { wide: true });
-    },
+    openForm(row) { location.hash = row ? '#/news/' + row.id : '#/news/new'; }, // news has its own full-page editor
   });
+  const newsList = views.news.render;
+  views.news.render = (root, args = []) => (args[0] ? newsEditor(root, args[0]) : newsList(root));
+
+  /* Full-page news editor: content on the left, publishing + details on the right (like a blog CMS). */
+  async function newsEditor(root, arg) {
+    if (!can('news.write')) { location.hash = '#/news'; return; }
+    let row = null;
+    if (arg !== 'new') {
+      row = (await api('/admin/news')).find((r) => String(r.id) === arg);
+      if (!row) { location.hash = '#/news'; return; }
+    }
+    const sync = langSync();
+    const f = {
+      title: i18nField('Title', row?.title, { sync, cls: 'post-title' }),
+      excerpt: i18nField('Excerpt (shown on the card)', row?.excerpt, { multiline: true, rows: 3, sync }),
+      body: richI18nField('Body', row?.body, row?.body_format || 'html', { sync }),
+      image: imageField('Cover image', row?.image),
+    };
+    const status = selectField('Status', [['draft', 'Draft'], ['published', 'Published']], row?.status || 'draft');
+    const bar = langBar(sync);
+    const pad = (...k) => h('div', { class: 'card pad' }, ...k);
+    const canPublish = can('news.publish');
+    // editing something that is already live is a publishing act: without the permission the save is refused by the server too
+    const locked = !canPublish && row?.status === 'published';
+    if (!canPublish) status.input.disabled = true;
+
+    const badgeHolder = h('div', { class: 'post-state' });
+    const info = h('p', { class: 'sub post-info' });
+    const note = h('p', { class: 'muted post-note' });
+    const msg = h('p', { class: 'msg err', role: 'alert' });
+    const saveBtn = h('button', { type: 'button', class: 'btn primary save' });
+    const addr = h('div', { class: 'post-addr' });
+    const setTitle = () => { const t = row ? 'Edit news' : 'New news'; $('#pageTitle').textContent = t; document.title = `${t} · AICT-TL Admin`; };
+    function paint() {
+      const pub = status.get() === 'published';
+      badgeHolder.replaceChildren(badge(row?.status || 'draft', row?.status === 'published' ? 'ok' : 'warn'));
+      info.textContent = row?.published_at ? `Published: ${fmt(row.published_at)}` : 'Not published yet';
+      saveBtn.textContent = !pub ? 'Save draft' : (row?.status === 'published' ? 'Update' : 'Publish');
+      saveBtn.disabled = locked;
+      note.textContent = locked || !canPublish ? 'You need the news.publish permission to change this.' : (pub ? 'Visible to everyone on the website.' : 'Drafts are visible to staff only.');
+      addr.replaceChildren(...(row ? [h('span', { class: 'lbl', text: 'Address' }), h('code', { translate: 'no', text: '/#news/' + row.slug }),
+        row.status === 'published' ? h('a', { class: 'btn sm', href: '/#news/' + row.slug, target: '_blank', rel: 'noopener', text: 'View on website' }) : null] : []));
+      setTitle();
+    }
+    status.input.addEventListener('change', paint);
+
+    let dirty = false;
+    root.addEventListener('input', () => { dirty = true; });
+    root.addEventListener('change', () => { dirty = true; });
+    root.addEventListener('click', (e) => { if (e.target.closest('.imgpick')) dirty = true; });
+    state.leave = () => dirty;
+
+    saveBtn.addEventListener('click', async () => {
+      msg.textContent = ''; saveBtn.disabled = true;
+      try {
+        const v = { title: f.title.get(), excerpt: f.excerpt.get(), body: f.body.get(), image: f.image.get(), status: status.get() };
+        const wasNew = !row;
+        row = await api(row ? `/admin/news/${row.id}` : '/admin/news', { method: row ? 'PUT' : 'POST', body: v });
+        dirty = false; toast('Saved');
+        if (wasNew) setHash('#/news/' + row.id); // the page now edits the saved article (no reload, nothing is lost)
+      } catch (e) { msg.textContent = e.message; }
+      paint();
+    });
+
+    root.style.setProperty('--topbar-h', ($('.top')?.offsetHeight || 64) + 'px');
+    paint(); bar.paint();
+    root.append(h('div', { class: 'post-ed' },
+      h('a', { class: 'post-back', href: '#/news' }, '← ', h('span', { text: 'Back to news' })),
+      h('div', { class: 'post-grid' },
+        pad(bar.el, h('p', { class: 'post-hint', text: 'Write in at least one language. A language left empty shows the text of another language (Tetum first).' }), f.title.el, f.excerpt.el, f.body.el),
+        h('aside', { class: 'post-side' },
+          pad(h('h3', { class: 'side-h', text: 'Publishing' }), badgeHolder, status.el, info, saveBtn, msg, note),
+          pad(h('h3', { class: 'side-h', text: 'Details' }), f.image.el, addr)))));
+  }
 
   // Programs
   const ICONS = ['school', 'flask', 'scale', 'handshake', 'spark', 'globe', 'shield', 'code', 'users', 'wifi'];
@@ -934,7 +1037,9 @@
 
   async function route() {
     if (!state.user) return;
-    let key = location.hash.replace(/^#\//, '') || 'dashboard';
+    const parts = location.hash.replace(/^#\//, '').split('/');
+    let key = parts[0] || 'dashboard';
+    const args = parts.slice(1);
     let v = Object.hasOwn(views, key) ? views[key] : null;
     if (!v || (v.perm && !can(v.perm))) { key = 'dashboard'; v = views.dashboard; if (!can('dashboard.view')) { key = 'profile'; v = views.profile; } }
     document.querySelectorAll('#sideNav a').forEach((a) => a.classList.toggle('active', a.dataset.view === key));
@@ -944,11 +1049,13 @@
     // fresh container per navigation: a slow render from an earlier route can only write into its own, detached, view
     const root = h('section', { id: 'view', class: 'view', tabindex: '-1' });
     $('#view').replaceWith(root);
-    try { await v.render(root); } catch (e) { root.replaceChildren(h('div', { class: 'card empty', text: e.message })); }
+    state.leave = null; // a page with unsaved work sets this while it is open
+    try { await v.render(root, args); } catch (e) { root.replaceChildren(h('div', { class: 'card empty', text: e.message })); }
   }
 
   function showAuth(mode) {
     state.user = mode === 'password' ? state.user : null;
+    state.leave = null;
     closeDialog(); // a modal left open would sit on top of (and block) the sign-in form
     if (mode === 'login') $('#view').replaceChildren();
     $('#app').hidden = true; $('#auth').hidden = false;
@@ -1000,7 +1107,17 @@
     document.documentElement.setAttribute('data-theme', next);
     try { localStorage.setItem('admin-theme', next); } catch { /* ignore */ }
   });
-  addEventListener('hashchange', route);
+  // leaving a page with unsaved work asks first; `lastHash` lets us step back if the user stays
+  let lastHash = location.hash, reverting = false;
+  function setHash(h) { history.replaceState(null, '', h); lastHash = h; }
+  addEventListener('hashchange', async () => {
+    if (reverting) { reverting = false; return; }
+    if (state.leave && state.leave()) {
+      if (!(await confirmBox('You have unsaved changes. Leave this page?', 'Leave'))) { reverting = true; location.hash = lastHash; return; }
+    }
+    lastHash = location.hash; route();
+  });
+  addEventListener('beforeunload', (e) => { if (state.leave && state.leave()) { e.preventDefault(); e.returnValue = ''; } });
   document.addEventListener('i18n:change', () => { if (state.user) route(); });
 
   (async function init() {

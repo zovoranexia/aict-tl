@@ -433,5 +433,18 @@
  "Insert": "Inserir",
  "Alternative text (describe the image)": "Texto alternativo (descreva a imagem)",
  "Enter a valid link: https://…, mailto: or a path starting with /": "Introduza uma ligação válida: https://…, mailto: ou um caminho que comece por /",
- "Word count: {0}": "Contagem de palavras: {0}"
+ "Word count: {0}": "Contagem de palavras: {0}",
+ "Publishing": "Publicação",
+ "Save draft": "Guardar rascunho",
+ "Publish": "Publicar",
+ "Update": "Atualizar",
+ "Drafts are visible to staff only.": "Os rascunhos só são visíveis para a equipa.",
+ "Published: {0}": "Publicado: {0}",
+ "Not published yet": "Ainda não publicado",
+ "Visible to everyone on the website.": "Visível para todos no website.",
+ "Back to news": "Voltar às notícias",
+ "View on website": "Ver no website",
+ "Write in at least one language. A language left empty shows the text of another language (Tetum first).": "Escreva em pelo menos uma língua. Uma língua deixada em branco mostra o texto de outra (primeiro o tétum).",
+ "You have unsaved changes. Leave this page?": "Tem alterações por guardar. Sair desta página?",
+ "Leave": "Sair"
 }

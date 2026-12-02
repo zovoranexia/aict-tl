@@ -436,5 +436,18 @@
  "Insert": "Tau",
  "Alternative text (describe the image)": "Testu alternativu (deskreve imajen)",
  "Enter a valid link: https://…, mailto: or a path starting with /": "Tau ligasaun válidu: https://…, mailto: ka dalan ne'ebé hahú ho /",
- "Word count: {0}": "Hamutuk liafuan: {0}"
+ "Word count: {0}": "Hamutuk liafuan: {0}",
+ "Publishing": "Publikasaun",
+ "Save draft": "Rai nu'udar rascunhu",
+ "Publish": "Publika",
+ "Update": "Atualiza",
+ "Drafts are visible to staff only.": "Rascunhu ne'e staff de'it mak bele haree.",
+ "Published: {0}": "Publika ona: {0}",
+ "Not published yet": "Seidauk publika",
+ "Visible to everyone on the website.": "Ema hotu bele haree iha website.",
+ "Back to news": "Fila ba notísia",
+ "View on website": "Haree iha website",
+ "Write in at least one language. A language left empty shows the text of another language (Tetum first).": "Hakerek iha lian ida pelumenus. Lian ne'ebé mamuk sei hatudu testu husi lian seluk (Tetun uluk).",
+ "You have unsaved changes. Leave this page?": "Ita iha mudansa ne'ebé seidauk rai. Husik pájina ne'e?",
+ "Leave": "Husik"
 }
