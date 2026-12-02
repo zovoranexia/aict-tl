@@ -446,5 +446,20 @@
  "View on website": "Ver no website",
  "Write in at least one language. A language left empty shows the text of another language (Tetum first).": "Escreva em pelo menos uma língua. Uma língua deixada em branco mostra o texto de outra (primeiro o tétum).",
  "You have unsaved changes. Leave this page?": "Tem alterações por guardar. Sair desta página?",
- "Leave": "Sair"
+ "Leave": "Sair",
+ "Scheduled": "Agendada",
+ "Published on:": "Publicada em:",
+ "Scheduled for:": "Agendada para:",
+ "Publish:": "Publicar:",
+ "immediately": "imediatamente",
+ "Publish immediately": "Publicar imediatamente",
+ "Schedule": "Agendar",
+ "OK": "OK",
+ "Publish on": "Publicar em",
+ "It will appear on the website at the chosen date and time.": "Aparecerá no website na data e hora escolhidas.",
+ "No category": "Sem categoria",
+ "Manage categories": "Gerir categorias",
+ "News categories": "Categorias de notícias",
+ "Edit category": "Editar categoria",
+ "New category": "Nova categoria"
 }

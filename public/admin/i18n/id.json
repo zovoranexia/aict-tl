@@ -450,5 +450,20 @@
  "View on website": "Lihat di website",
  "Write in at least one language. A language left empty shows the text of another language (Tetum first).": "Tulis dalam sedikitnya satu bahasa. Bahasa yang dikosongkan menampilkan teks bahasa lain (Tetun lebih dulu).",
  "You have unsaved changes. Leave this page?": "Ada perubahan yang belum disimpan. Tinggalkan halaman ini?",
- "Leave": "Tinggalkan"
+ "Leave": "Tinggalkan",
+ "Scheduled": "Terjadwal",
+ "Published on:": "Diterbitkan pada:",
+ "Scheduled for:": "Dijadwalkan untuk:",
+ "Publish:": "Terbitkan:",
+ "immediately": "segera",
+ "Publish immediately": "Terbitkan segera",
+ "Schedule": "Jadwalkan",
+ "OK": "OK",
+ "Publish on": "Terbitkan pada",
+ "It will appear on the website at the chosen date and time.": "Akan tampil di website pada tanggal dan waktu yang dipilih.",
+ "No category": "Tanpa kategori",
+ "Manage categories": "Kelola kategori",
+ "News categories": "Kategori berita",
+ "Edit category": "Edit kategori",
+ "New category": "Kategori baru"
 }

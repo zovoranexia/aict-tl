@@ -449,5 +449,20 @@
  "View on website": "Haree iha website",
  "Write in at least one language. A language left empty shows the text of another language (Tetum first).": "Hakerek iha lian ida pelumenus. Lian ne'ebé mamuk sei hatudu testu husi lian seluk (Tetun uluk).",
  "You have unsaved changes. Leave this page?": "Ita iha mudansa ne'ebé seidauk rai. Husik pájina ne'e?",
- "Leave": "Husik"
+ "Leave": "Husik",
+ "Scheduled": "Agendadu",
+ "Published on:": "Publika iha:",
+ "Scheduled for:": "Agenda ba:",
+ "Publish:": "Publika:",
+ "immediately": "imediatamente",
+ "Publish immediately": "Publika imediatamente",
+ "Schedule": "Agenda",
+ "OK": "OK",
+ "Publish on": "Publika iha",
+ "It will appear on the website at the chosen date and time.": "Sei hatudu iha website iha data no oras ne'ebé hili.",
+ "No category": "La iha kategoria",
+ "Manage categories": "Jere kategoria",
+ "News categories": "Kategoria notísia",
+ "Edit category": "Edita kategoria",
+ "New category": "Kategoria foun"
 }

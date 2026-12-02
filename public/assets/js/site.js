@@ -133,6 +133,7 @@
     grid.replaceChildren(...list.map((n, i) => h('a', { class: 'card post reveal', href: `#news/${encodeURIComponent(n.slug)}`, style: `--d:${(i % 3) * 0.08}s` },
       h('div', { class: 'post-media' }, n.image ? h('img', { class: 'post-img', src: n.image, alt: '', loading: 'lazy' }) : arcPlaceholder()),
       h('div', { class: 'post-body' },
+        L(n.category) ? h('span', { class: 'post-cat', text: L(n.category) }) : null,
         h('time', { text: fmtDate(n.published_at) }),
         h('h3', { text: L(n.title) }),
         h('p', { text: L(n.excerpt) }),
@@ -352,7 +353,7 @@
       const n = await api('/api/public/news/' + encodeURIComponent(slug));
       modalSlug = slug;
       $('#nmTitle').textContent = L(n.title);
-      $('#nmDate').textContent = fmtDate(n.published_at);
+      $('#nmDate').textContent = [L(n.category), fmtDate(n.published_at)].filter(Boolean).join(' · ');
       const img = $('#nmImg');
       if (n.image) { img.src = n.image; img.hidden = false; } else { img.hidden = true; img.removeAttribute('src'); }
       const nb = $('#nmBody');

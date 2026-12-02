@@ -26,6 +26,7 @@
   const icon = (n) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); const u = document.createElementNS(NS, 'use'); u.setAttribute('href', '#a-' + n); s.append(u); return s; };
   const btn = (label, cls, onclick, ic) => h('button', { class: 'btn ' + cls, type: 'button', onclick, ...(!label && ic === 'trash' ? { 'aria-label': 'Delete', title: 'Delete' } : {}) }, ic ? icon(ic) : null, label);
   const pick = (o) => (o && (o.tet || o.pt || o.en || o.id)) || '';
+  const loc = (o) => (o && (o[I18N.lang] || pick(o))) || ''; // a name in the dashboard's current language
   const fmt = (s) => { if (!s) return '—'; const d = new Date(s.replace(' ', 'T') + 'Z'); return isNaN(d) ? s : d.toLocaleString(I18N.locale, { dateStyle: 'medium', timeStyle: 'short' }); };
   const fmtD = (s) => { if (!s) return '—'; const d = new Date(s.replace(' ', 'T') + 'Z'); return isNaN(d) ? s : d.toLocaleDateString(I18N.locale, { dateStyle: 'medium' }); };
 
@@ -548,13 +549,18 @@
     columns: [
       { label: '', render: (r) => thumbCell(r.image) },
       { label: 'Title', render: (r) => h('div', {}, h('b', { translate: 'no', text: pick(r.title) }), h('div', { class: 'sub', translate: 'no', text: '/' + r.slug })) },
-      { label: 'Status', render: (r) => badge(r.status, r.status === 'published' ? 'ok' : 'warn') },
-      { label: 'Published', render: (r) => fmtD(r.published_at) },
+      { label: 'Category', render: (r) => (r.category ? h('span', { translate: 'no', text: loc(r.category) }) : h('span', { class: 'muted', text: '—' })) },
+      { label: 'Status', render: (r) => (isScheduled(r) ? badge('Scheduled', 'warn') : badge(r.status, r.status === 'published' ? 'ok' : 'warn')) },
+      { label: 'Published', render: (r) => (r.status === 'published' ? fmtD(r.published_at) : '—') },
     ],
     openForm(row) { location.hash = row ? '#/news/' + row.id : '#/news/new'; }, // news has its own full-page editor
   });
   const newsList = views.news.render;
   views.news.render = (root, args = []) => (args[0] ? newsEditor(root, args[0]) : newsList(root));
+
+  // "published" with a date still in the future = scheduled: the site shows it only once that time has come
+  const utcDate = (s) => (s ? new Date(s.replace(' ', 'T') + 'Z') : null);
+  const isScheduled = (r) => r.status === 'published' && !!r.published_at && utcDate(r.published_at) > new Date();
 
   /* Full-page news editor: content on the left, publishing + details on the right (like a blog CMS). */
   async function newsEditor(root, arg) {
@@ -572,6 +578,10 @@
       image: imageField('Cover image', row?.image),
     };
     const status = selectField('Status', [['draft', 'Draft'], ['published', 'Published']], row?.status || 'draft');
+    const cats = await api('/admin/news-categories');
+    const catSel = h('select', {}, h('option', { value: '', text: 'No category' }), cats.map((c) => h('option', { value: String(c.id), translate: 'no', text: loc(c.name) })));
+    catSel.value = row ? (row.category_id ? String(row.category_id) : '') : (cats[0] ? String(cats[0].id) : '');
+    const category = { el: h('label', { class: 'field' }, h('span', { text: 'Category' }), catSel, h('a', { class: 'muted post-managecat', href: '#/news-categories', text: 'Manage categories' })), get: () => catSel.value };
     const bar = langBar(sync);
     const pad = (...k) => h('div', { class: 'card pad' }, ...k);
     const canPublish = can('news.publish');
@@ -580,7 +590,19 @@
     if (!canPublish) status.input.disabled = true;
 
     const badgeHolder = h('div', { class: 'post-state' });
-    const info = h('p', { class: 'sub post-info' });
+    // publish date: empty = "immediately"; a future date schedules the article
+    let when = utcDate(row?.published_at);
+    const whenBox = h('div', { class: 'post-when' });
+    const whenPanel = h('div', { class: 'post-when-panel', hidden: true });
+    const whenInput = h('input', { type: 'datetime-local', 'aria-label': 'Publish on' });
+    const p2 = (n) => String(n).padStart(2, '0');
+    const toLocalInput = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+    const fmtWhen = (d) => d.toLocaleString(I18N.locale, { dateStyle: 'medium', timeStyle: 'short' });
+    whenPanel.append(whenInput,
+      h('div', { class: 'post-when-btns' },
+        btn('OK', 'sm primary', () => { const d = new Date(whenInput.value); if (whenInput.value && !Number.isNaN(d.getTime())) { when = d; dirty = true; whenPanel.hidden = true; paint(); } }),
+        btn('Cancel', 'sm', () => { whenPanel.hidden = true; }),
+        btn('Publish immediately', 'sm', () => { when = null; dirty = true; whenPanel.hidden = true; paint(); })));
     const note = h('p', { class: 'muted post-note' });
     const msg = h('p', { class: 'msg err', role: 'alert' });
     const saveBtn = h('button', { type: 'button', class: 'btn primary save' });
@@ -588,11 +610,17 @@
     const setTitle = () => { const t = row ? 'Edit news' : 'New news'; $('#pageTitle').textContent = t; document.title = `${t} · AICT-TL Admin`; };
     function paint() {
       const pub = status.get() === 'published';
-      badgeHolder.replaceChildren(badge(row?.status || 'draft', row?.status === 'published' ? 'ok' : 'warn'));
-      info.textContent = row?.published_at ? `Published: ${fmt(row.published_at)}` : 'Not published yet';
-      saveBtn.textContent = !pub ? 'Save draft' : (row?.status === 'published' ? 'Update' : 'Publish');
+      const live = row?.status === 'published';
+      const future = !!when && when > new Date();
+      badgeHolder.replaceChildren(row && isScheduled(row) ? badge('Scheduled', 'warn') : badge(row?.status || 'draft', live ? 'ok' : 'warn'));
+      const label = live && !future ? 'Published on:' : ((live || pub) && future ? 'Scheduled for:' : 'Publish:');
+      const editBtn = h('button', { type: 'button', class: 'linkbtn', disabled: !canPublish, text: 'Edit', onclick: () => { whenInput.value = toLocalInput(when || new Date()); whenPanel.hidden = !whenPanel.hidden; } });
+      whenBox.replaceChildren(h('span', { class: 'post-when-l', text: label }), ' ', when ? h('b', { translate: 'no', text: fmtWhen(when) }) : h('b', { text: 'immediately' }), h('span', { class: 'sp' }), editBtn);
+      whenPanel.querySelector('.btn:last-child').hidden = live; // "publish immediately" only makes sense before it is live
+      saveBtn.textContent = !pub ? 'Save draft' : (live ? 'Update' : (future ? 'Schedule' : 'Publish'));
       saveBtn.disabled = locked;
-      note.textContent = locked || !canPublish ? 'You need the news.publish permission to change this.' : (pub ? 'Visible to everyone on the website.' : 'Drafts are visible to staff only.');
+      note.textContent = locked || !canPublish ? 'You need the news.publish permission to change this.'
+        : (pub ? (future ? 'It will appear on the website at the chosen date and time.' : 'Visible to everyone on the website.') : 'Drafts are visible to staff only.');
       addr.replaceChildren(...(row ? [h('span', { class: 'lbl', text: 'Address' }), h('code', { translate: 'no', text: '/#news/' + row.slug }),
         row.status === 'published' ? h('a', { class: 'btn sm', href: '/#news/' + row.slug, target: '_blank', rel: 'noopener', text: 'View on website' }) : null] : []));
       setTitle();
@@ -608,9 +636,10 @@
     saveBtn.addEventListener('click', async () => {
       msg.textContent = ''; saveBtn.disabled = true;
       try {
-        const v = { title: f.title.get(), excerpt: f.excerpt.get(), body: f.body.get(), image: f.image.get(), status: status.get() };
+        const v = { title: f.title.get(), excerpt: f.excerpt.get(), body: f.body.get(), image: f.image.get(), category_id: category.get(), status: status.get(), published_at: when ? when.toISOString() : '' };
         const wasNew = !row;
         row = await api(row ? `/admin/news/${row.id}` : '/admin/news', { method: row ? 'PUT' : 'POST', body: v });
+        when = utcDate(row.published_at);
         dirty = false; toast('Saved');
         if (wasNew) setHash('#/news/' + row.id); // the page now edits the saved article (no reload, nothing is lost)
       } catch (e) { msg.textContent = e.message; }
@@ -630,9 +659,25 @@
       h('div', { class: 'post-grid' },
         pad(bar.el, h('p', { class: 'post-hint', text: 'Write in at least one language. A language left empty shows the text of another language (Tetum first).' }), f.title.el, f.excerpt.el, f.body.el),
         h('aside', { class: 'post-side' },
-          pad(h('h3', { class: 'side-h', text: 'Publishing' }), badgeHolder, status.el, info, saveBtn, msg, note),
-          pad(h('h3', { class: 'side-h', text: 'Details' }), f.image.el, addr)))));
+          pad(h('h3', { class: 'side-h', text: 'Publishing' }), badgeHolder, status.el, whenBox, whenPanel, saveBtn, msg, note),
+          pad(h('h3', { class: 'side-h', text: 'Details' }), category.el, f.image.el, addr)))));
   }
+
+  // News categories
+  resourceView({
+    key: 'news-categories', title: 'News categories', perm: 'news', sortHint: 'Ordered by "Sort order"',
+    columns: [
+      { label: '#', render: (r) => String(r.sort_order) },
+      { label: 'Name', render: (r) => h('div', {}, h('b', { translate: 'no', text: loc(r.name) }), h('div', { class: 'sub', translate: 'no', text: '/' + r.slug })) },
+    ],
+    openForm(row, reload) {
+      const f = { name: i18nField('Name', row?.name), sort_order: textField('Sort order', row?.sort_order ?? 0, { type: 'number' }) };
+      formDialog(row ? 'Edit category' : 'New category', f, async (v) => {
+        await api(row ? `/admin/news-categories/${row.id}` : '/admin/news-categories', { method: row ? 'PUT' : 'POST', body: v });
+        toast('Saved'); reload();
+      });
+    },
+  });
 
   // Programs
   const ICONS = ['school', 'flask', 'scale', 'handshake', 'spark', 'globe', 'shield', 'code', 'users', 'wifi'];
@@ -1017,7 +1062,7 @@
      ========================================================= */
   const NAV = [
     ['Overview', [['dashboard', 'dash', 'Dashboard']]],
-    ['Content', [['news', 'news', 'News'], ['events', 'cal', 'Events'], ['documents', 'doc', 'Documents'], ['programs', 'prog', 'Programs'], ['team', 'team', 'Organs & Team'], ['partners', 'partner', 'Partners']]],
+    ['Content', [['news', 'news', 'News'], ['news-categories', 'news', 'News categories'], ['events', 'cal', 'Events'], ['documents', 'doc', 'Documents'], ['programs', 'prog', 'Programs'], ['team', 'team', 'Organs & Team'], ['partners', 'partner', 'Partners']]],
     ['Community', [['applications', 'apps', 'Applications'], ['messages', 'mail', 'Messages']]],
     ['Administration', [['users', 'user', 'Users'], ['roles', 'shield', 'Roles & permissions'], ['settings', 'gear', 'Site settings'], ['audit', 'audit', 'Audit log']]],
   ];

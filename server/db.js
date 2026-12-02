@@ -62,6 +62,12 @@ CREATE TABLE IF NOT EXISTS news (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS news_categories (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,         -- JSON i18n
+  sort_order INTEGER NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS programs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   title TEXT NOT NULL,
@@ -186,6 +192,7 @@ addColumn('messages', 'consent_version', "TEXT NOT NULL DEFAULT ''");
 addColumn('applications', 'consent_version', "TEXT NOT NULL DEFAULT ''");
 // 'text' = legacy plain-text article, 'html' = written in the rich-text editor (stored sanitised)
 addColumn('news', 'body_format', "TEXT NOT NULL DEFAULT 'text'");
+addColumn('news', 'category_id', 'INTEGER REFERENCES news_categories(id) ON DELETE SET NULL');
 
 /* ---------- RBAC catalogue ---------- */
 const PERMISSIONS = [
@@ -314,6 +321,17 @@ function seed() {
       t({ tet: 'Kontribui ba dezenvolvimentu polítika nasionál TIK iha Timor-Leste.', pt: 'Contribuir para o desenvolvimento da política nacional de TIC em Timor-Leste.', en: 'Contributing to the development of national ICT policy in Timor-Leste.', id: 'Berkontribusi pada pengembangan kebijakan TIK nasional Timor-Leste.' }), 'scale', 3);
     ip.run(t({ tet: 'Parseria Estratéjika', pt: 'Parcerias Estratégicas', en: 'Strategic Partnerships', id: 'Kemitraan Strategis' }),
       t({ tet: 'Hametin kolaborasaun ho setór públiku, privadu, instituisaun akadémika no Governu.', pt: 'Fortalecer a colaboração com os setores público e privado, instituições académicas e o Governo.', en: 'Strengthening collaboration with the public and private sectors, academia and Government.', id: 'Memperkuat kolaborasi dengan sektor publik, swasta, akademisi dan Pemerintah.' }), 'handshake', 4);
+  }
+
+  // default news categories (editable in the dashboard)
+  if (!db.prepare('SELECT 1 FROM news_categories').get()) {
+    const insCat = db.prepare('INSERT INTO news_categories(slug,name,sort_order) VALUES(?,?,?)');
+    [['notisia', { tet: 'Notísia', pt: 'Notícias', en: 'News', id: 'Berita' }],
+      ['avizu', { tet: 'Avizu', pt: 'Avisos', en: 'Announcements', id: 'Pengumuman' }],
+      ['eventu', { tet: 'Eventu', pt: 'Eventos', en: 'Events', id: 'Acara' }],
+      ['komunikadu', { tet: 'Komunikadu imprensa', pt: 'Comunicados de imprensa', en: 'Press releases', id: 'Siaran pers' }],
+      ['opiniaun', { tet: 'Opiniaun', pt: 'Opinião', en: 'Opinion', id: 'Opini' }],
+    ].forEach(([slug, name], i) => insCat.run(slug, JSON.stringify(name), i));
   }
 
   // bootstrap the first super admin

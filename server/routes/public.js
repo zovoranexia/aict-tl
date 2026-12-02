@@ -75,9 +75,11 @@ router.get('/content', wrap((_req, res) => {
   for (const r of db.prepare('SELECT key,value FROM settings').all()) settings[r.key] = r.value;
   settings.address = parseI18n(settings.address);
 
-  const news = db.prepare(`SELECT id,slug,title,excerpt,image,published_at FROM news
-                           WHERE status='published' ORDER BY published_at DESC, id DESC LIMIT 9`).all()
-    .map((r) => withI18n(r, ['title', 'excerpt']));
+  const news = db.prepare(`SELECT n.id,n.slug,n.title,n.excerpt,n.image,n.published_at,c.name AS category FROM news n
+                           LEFT JOIN news_categories c ON c.id=n.category_id
+                           WHERE n.status='published' AND COALESCE(n.published_at,'') <= datetime('now')
+                           ORDER BY n.published_at DESC, n.id DESC LIMIT 9`).all()
+    .map((r) => withI18n(r, ['title', 'excerpt', 'category']));
   const programs = db.prepare('SELECT id,title,description,icon,image FROM programs WHERE active=1 ORDER BY sort_order,id').all()
     .map((r) => withI18n(r, ['title', 'description']));
   const team = db.prepare('SELECT id,name,position,organ,photo FROM team WHERE active=1 ORDER BY sort_order,id').all()
@@ -90,9 +92,11 @@ router.get('/content', wrap((_req, res) => {
 }));
 
 router.get('/news/:slug', wrap((req, res) => {
-  const r = db.prepare("SELECT id,slug,title,excerpt,body,body_format,image,published_at FROM news WHERE slug=? AND status='published'").get(req.params.slug);
+  const r = db.prepare(`SELECT n.id,n.slug,n.title,n.excerpt,n.body,n.body_format,n.image,n.published_at,c.name AS category FROM news n
+                        LEFT JOIN news_categories c ON c.id=n.category_id
+                        WHERE n.slug=? AND n.status='published' AND COALESCE(n.published_at,'') <= datetime('now')`).get(req.params.slug);
   if (!r) return res.status(404).json({ error: 'Not found' });
-  res.json(withI18n(r, ['title', 'excerpt', 'body']));
+  res.json(withI18n(r, ['title', 'excerpt', 'body', 'category']));
 }));
 
 router.get('/events/:slug', wrap((req, res) => {

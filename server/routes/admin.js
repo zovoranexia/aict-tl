@@ -59,6 +59,30 @@ function crud(route, table, { i18nFields = [], order, parse, perm = route, extra
   router.use('/' + route, r);
 }
 
+/* ---- News categories (managed with the news permissions) ---- */
+crud('news-categories', 'news_categories', {
+  perm: 'news',
+  i18nFields: ['name'],
+  order: 'sort_order, id',
+  parse(b, cur) {
+    const name = U.cleanI18n(b.name, 'Name', 80);
+    let slug = cur?.slug;
+    if (!slug) {
+      const t = U.parseI18n(name);
+      const base = U.slugify(t.en || t.tet || t.pt || t.id) || 'category';
+      slug = base;
+      for (let i = 2; db.prepare('SELECT 1 FROM news_categories WHERE slug=?').get(slug); i++) slug = `${base}-${i}`;
+    }
+    return { slug, name, sort_order: U.int(b.sort_order) };
+  },
+});
+function categoryId(v) {
+  if (v === '' || v == null) return null;
+  const id = U.int(v);
+  if (!db.prepare('SELECT 1 FROM news_categories WHERE id=?').get(id)) throw bad('Category not found');
+  return id;
+}
+
 /* ---- News ---- */
 function sanitizeI18n(v) {
   const src = typeof v === 'string' ? U.parseI18n(v) : (v || {});
@@ -66,6 +90,11 @@ function sanitizeI18n(v) {
 }
 crud('news', 'news', {
   i18nFields: ['title', 'excerpt', 'body'],
+  extraRead(o) { // the category's name travels with the article so the list can show it
+    const c = o.category_id ? db.prepare('SELECT name FROM news_categories WHERE id=?').get(o.category_id) : null;
+    o.category = c ? U.parseI18n(c.name) : null;
+    return o;
+  },
   order: 'COALESCE(published_at, created_at) DESC, id DESC',
   parse(b, cur, req) {
     const title = U.cleanI18n(b.title, 'Title', 200);
@@ -83,12 +112,22 @@ crud('news', 'news', {
       // the editor sends HTML; it is rebuilt through the allow-list sanitiser before it is stored
       body: U.cleanI18n(sanitizeI18n(b.body), 'Body', 60000),
       body_format: 'html',
+      category_id: categoryId(b.category_id),
       image: U.mediaPath(b.image),
       status,
     };
-    if (status === 'published') d.published_at = cur?.published_at || new Date().toISOString().slice(0, 19).replace('T', ' ');
-    else d.published_at = null;
-    d.updated_at = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    // Publish date (UTC). A date in the future schedules the article: it goes live by itself when that time comes.
+    // A draft may carry a planned date. Without a date, publishing means "now" (an already-live article keeps its date).
+    const stamp = (dt) => dt.toISOString().slice(0, 19).replace('T', ' ');
+    let chosen = null;
+    if (typeof b.published_at === 'string' && b.published_at.trim()) {
+      const dt = new Date(b.published_at);
+      if (Number.isNaN(dt.getTime()) || dt.getUTCFullYear() < 2000 || dt.getUTCFullYear() > 2100) throw bad('Publish date is not valid');
+      chosen = stamp(dt);
+    }
+    if (status === 'published') d.published_at = chosen || (cur?.status === 'published' ? cur.published_at : null) || stamp(new Date());
+    else d.published_at = chosen;
+    d.updated_at = stamp(new Date());
     if (!cur) d.author_id = req.user.id;
     return d;
   },

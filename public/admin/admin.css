@@ -248,3 +248,12 @@ td.act { white-space: nowrap; text-align: right; display: table-cell; } td.act .
 .rte-tools .rte-mode { flex: none; border: 0; background: transparent; padding: .3rem .7rem; border-radius: 8px; font-weight: 700; font-size: .75rem; color: var(--muted); }
 .rte-tools .rte-mode.on { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
 @media (max-width: 1000px) { .post-grid { grid-template-columns: 1fr; } }
+.post-when { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; padding: .65rem .8rem; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface-2); font-size: .88rem; margin-bottom: 1rem; }
+.post-when .sp { flex: 1; }
+.post-when-l { color: var(--muted); }
+.linkbtn { border: 0; background: none; padding: 0; font: inherit; font-weight: 800; color: var(--red); text-decoration: underline; }
+.linkbtn:disabled { opacity: .4; cursor: not-allowed; text-decoration: none; }
+.post-when-panel { display: grid; gap: .6rem; margin: -.4rem 0 1rem; padding: .8rem; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); }
+.post-when-panel input { width: 100%; font: inherit; padding: .55rem .7rem; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--text); }
+.post-when-btns { display: flex; flex-wrap: wrap; gap: .5rem; }
+.post-managecat { font-size: .8rem; font-weight: 700; text-decoration: underline; }
