@@ -108,6 +108,23 @@
   $('#menuBtn').addEventListener('click', () => { const open = header.classList.toggle('nav-open'); $('#menuBtn').setAttribute('aria-expanded', String(open)); });
   $('#year').textContent = new Date().getFullYear();
 
+  /* back to top, with a scroll-progress ring (same behaviour as the home page) */
+  const toTop = $('#toTop');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let ttQueued = false;
+  function updateToTop() {
+    ttQueued = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    toTop.style.setProperty('--p', max > 0 ? Math.min(1, scrollY / max).toFixed(3) : 0);
+    const show = scrollY > innerHeight * 0.6;
+    toTop.classList.toggle('show', show);
+    toTop.hidden = false;
+    toTop.inert = !show; // invisible button: out of the tab order and the accessibility tree
+  }
+  addEventListener('scroll', () => { if (!ttQueued) { ttQueued = true; requestAnimationFrame(updateToTop); } }, { passive: true });
+  toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
+  updateToTop();
+
   (async () => {
     await Promise.all([loadDict('tet'), loadDict(lang)]);
     applyStatic();
