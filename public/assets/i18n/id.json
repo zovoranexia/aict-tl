@@ -196,5 +196,13 @@
   "docs.cat.other": "Lainnya",
   "docs.download": "Unduh",
   "footer.privacy": "Kebijakan Privasi",
-  "footer.more": "Informasi"
+  "footer.more": "Informasi",
+
+  "post.back": "Kembali ke berita",
+  "post.loading": "Memuat…",
+  "post.share": "Bagikan",
+  "post.copy": "Salin tautan",
+  "post.copied": "Tautan disalin",
+  "post.more": "Berita lainnya",
+  "post.missing": "Berita tidak ditemukan."
 }

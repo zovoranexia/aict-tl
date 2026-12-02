@@ -249,3 +249,4 @@ router.post('/membership', formLimiter, wrap((req, res) => {
 }));
 
 module.exports = router;
+module.exports.publicBase = publicBase;

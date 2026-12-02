@@ -621,8 +621,8 @@
       saveBtn.disabled = locked;
       note.textContent = locked || !canPublish ? 'You need the news.publish permission to change this.'
         : (pub ? (future ? 'It will appear on the website at the chosen date and time.' : 'Visible to everyone on the website.') : 'Drafts are visible to staff only.');
-      addr.replaceChildren(...(row ? [h('span', { class: 'lbl', text: 'Address' }), h('code', { translate: 'no', text: '/#news/' + row.slug }),
-        row.status === 'published' ? h('a', { class: 'btn sm', href: '/#news/' + row.slug, target: '_blank', rel: 'noopener', text: 'View on website' }) : null] : []));
+      addr.replaceChildren(...(row ? [h('span', { class: 'lbl', text: 'Address' }), h('code', { translate: 'no', text: '/news/' + row.slug }),
+        row.status === 'published' ? h('a', { class: 'btn sm', href: '/news/' + row.slug, target: '_blank', rel: 'noopener', text: 'View on website' }) : null] : []));
       setTitle();
     }
     status.input.addEventListener('change', paint);

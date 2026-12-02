@@ -196,5 +196,13 @@
   "docs.cat.other": "Outros",
   "docs.download": "Descarregar",
   "footer.privacy": "Política de Privacidade",
-  "footer.more": "Informações"
+  "footer.more": "Informações",
+
+  "post.back": "Voltar às notícias",
+  "post.loading": "A carregar…",
+  "post.share": "Partilhar",
+  "post.copy": "Copiar ligação",
+  "post.copied": "Ligação copiada",
+  "post.more": "Mais notícias",
+  "post.missing": "Notícia não encontrada."
 }

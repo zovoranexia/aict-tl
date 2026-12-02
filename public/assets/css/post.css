@@ -1,0 +1,30 @@
+/* Single news article page (/news/<slug>) — builds on site.css */
+.pp-wrap { padding: calc(var(--header-h) + 2rem) 0 3rem; min-height: 72vh; }
+.pp-back { display: flex; align-items: center; gap: .45rem; margin-bottom: 1.4rem; color: var(--muted); font-weight: 700; font-size: .92rem; }
+.pp-back .ico { width: 18px; height: 18px; transform: rotate(180deg); }
+.pp-back:hover { color: var(--red); }
+.pp-wrap > .pp-back, .pp-wrap > .pp { max-width: 760px; margin-inline: auto; }
+.pp { animation: ppIn .55s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes ppIn { from { opacity: 0; transform: translateY(14px); } }
+.pp-load { color: var(--muted); padding: 3rem 0; text-align: center; }
+.pp-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
+.pp-meta time { color: var(--muted); font-weight: 600; font-size: .9rem; }
+.pp-head h1 { font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.1; letter-spacing: -.03em; margin: .8rem 0 1.6rem; }
+.pp-cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 22px; margin: 0 0 2rem; box-shadow: var(--shadow); background: var(--bg-alt); }
+.pp-body { font-size: 1.08rem; line-height: 1.8; }
+.pp-body p { margin: 0 0 1.1em; }
+.pp-share { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; margin-top: 2.6rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
+.pp-share > b { margin-right: .3rem; }
+.pp-share-b { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
+.pp-share-b:hover { border-color: var(--orange); color: var(--red); background: var(--bg-alt); }
+.pp-share-b .ico { width: 19px; height: 19px; }
+.pp-copied { color: var(--muted); font-size: .85rem; font-weight: 600; }
+.pp-missing { text-align: center; padding: 3rem 0; }
+.pp-missing h1 { font-size: clamp(1.5rem, 4vw, 2.2rem); margin-bottom: 1.4rem; }
+.pp-more { max-width: 1100px; margin: 4.5rem auto 0; }
+.pp-more h2 { font-size: 1.5rem; margin-bottom: 1.3rem; }
+.pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 1.4rem; }
+.pp-card { text-decoration: none; }
+.pp-ph { aspect-ratio: 16 / 10; background: linear-gradient(135deg, #0b0c10, #a3182f 70%, #f5921e); }
+.pv-foot { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1.5rem 0 2.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+.pv-foot a:hover { color: var(--red); }

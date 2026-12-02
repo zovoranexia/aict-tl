@@ -196,5 +196,13 @@
   "docs.cat.other": "Seluk",
   "docs.download": "Download",
   "footer.privacy": "Polítika Privasidade",
-  "footer.more": "Informasaun"
+  "footer.more": "Informasaun",
+
+  "post.back": "Fila ba notísia",
+  "post.loading": "Hein…",
+  "post.share": "Fahe",
+  "post.copy": "Kopia ligasaun",
+  "post.copied": "Ligasaun kopia ona",
+  "post.more": "Notísia seluk",
+  "post.missing": "Notísia ne'e la hetan."
 }

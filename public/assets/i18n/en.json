@@ -196,5 +196,13 @@
   "docs.cat.other": "Other",
   "docs.download": "Download",
   "footer.privacy": "Privacy Policy",
-  "footer.more": "More"
+  "footer.more": "More",
+
+  "post.back": "Back to news",
+  "post.loading": "Loading…",
+  "post.share": "Share",
+  "post.copy": "Copy link",
+  "post.copied": "Link copied",
+  "post.more": "More news",
+  "post.missing": "This article was not found."
 }

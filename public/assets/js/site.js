@@ -88,7 +88,6 @@
     if (persist) store.set('lang', l);
     applyI18n();
     renderDynamic();
-    if (modal.open && location.hash.startsWith('#news/')) openNewsFromHash(true);
     if (evModal.open && currentEvent) fillEvent(currentEvent);
   }
 
@@ -130,7 +129,7 @@
 
   function renderNews(list) {
     const grid = $('#newsGrid');
-    grid.replaceChildren(...list.map((n, i) => h('a', { class: 'card post reveal', href: `#news/${encodeURIComponent(n.slug)}`, style: `--d:${(i % 3) * 0.08}s` },
+    grid.replaceChildren(...list.map((n, i) => h('a', { class: 'card post reveal', href: `/news/${encodeURIComponent(n.slug)}`, style: `--d:${(i % 3) * 0.08}s` },
       h('div', { class: 'post-media' }, n.image ? h('img', { class: 'post-img', src: n.image, alt: '', loading: 'lazy' }) : arcPlaceholder()),
       h('div', { class: 'post-body' },
         L(n.category) ? h('span', { class: 'post-cat', text: L(n.category) }) : null,
@@ -341,36 +340,17 @@
     $('#footDocs').hidden = list.length === 0;
   }
 
-  /* ---------- News modal (deep-linkable: #news/<slug>) ---------- */
-  const modal = $('#newsModal');
-  let modalSlug = null;
-  async function openNewsFromHash(force = false) {
+  /* ---------- Old news links (#news/<slug>) used to open a popup; every article now has its own page: /news/<slug> ---------- */
+  function legacyNewsLink() {
     const m = location.hash.match(/^#news\/(.+)$/);
-    if (!m) return;
-    const slug = decode(m[1]);
-    if (!force && modalSlug === slug && modal.open) return;
-    try {
-      const n = await api('/api/public/news/' + encodeURIComponent(slug));
-      modalSlug = slug;
-      $('#nmTitle').textContent = L(n.title);
-      $('#nmDate').textContent = [L(n.category), fmtDate(n.published_at)].filter(Boolean).join(' · ');
-      const img = $('#nmImg');
-      if (n.image) { img.src = n.image; img.hidden = false; } else { img.hidden = true; img.removeAttribute('src'); }
-      const nb = $('#nmBody');
-      if (n.body_format === 'html') { nb.classList.add('rich'); nb.innerHTML = L(n.body); } // sanitised on the server (allow-list); the CSP also blocks scripts
-      else { nb.classList.remove('rich'); nb.replaceChildren(...L(n.body).split(/\n{2,}/).filter(Boolean).map((para) => h('p', { text: para }))); }
-      if (!modal.open) modal.showModal();
-    } catch { history.replaceState(null, '', '#news'); }
+    if (!m) return false;
+    location.replace('/news/' + encodeURIComponent(decode(m[1])));
+    return true;
   }
-  function closeModal() { if (modal.open) modal.close(); }
-  $('#nmClose').addEventListener('click', closeModal);
-  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-  modal.addEventListener('close', () => { modalSlug = null; if (location.hash.startsWith('#news/')) history.replaceState(null, '', '#news'); });
   addEventListener('hashchange', () => {
+    if (legacyNewsLink()) return;
     // browser back/forward away from a deep link must not leave its dialog open on a stale URL
-    if (modal.open && !location.hash.startsWith('#news/')) modal.close();
     if (evModal.open && !location.hash.startsWith('#event/')) evModal.close();
-    openNewsFromHash();
     if (handleCancelHash()) return;
     const ev = location.hash.match(/^#event\/(.+)$/)?.[1];
     if (ev) openEvent(decode(ev), { push: false });
@@ -531,6 +511,7 @@
   $('#year').textContent = new Date().getFullYear();
 
   async function boot() {
+    if (legacyNewsLink()) return; // an old #news/<slug> link: go straight to the article page
     const qLang = new URLSearchParams(location.search).get('lang');
     const initial = LANGS.includes(qLang) ? qLang : (LANGS.includes(store.get('lang')) ? store.get('lang') : 'tet');
     const minDelay = new Promise((r) => setTimeout(r, reduce ? 200 : 2000));
@@ -547,7 +528,7 @@
     document.documentElement.classList.remove('loading');
     const evSlug = location.hash.match(/^#event\/(.+)$/)?.[1];
     setTimeout(() => {
-      revealReady = true; initReveal(); openNewsFromHash();
+      revealReady = true; initReveal();
       if (!handleCancelHash() && evSlug) openEvent(decode(evSlug), { push: false });
     }, 350);
     // jump to deep-linked section after the loader (browser could not scroll while the page was locked)

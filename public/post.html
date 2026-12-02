@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="tet" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}}</title>
+  <meta name="theme-color" content="#E52421">
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/post.css">
+  {{META}}
+  <script src="/assets/js/boot.js"></script>
+</head>
+<body class="post-pg">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A3182F"/><stop offset=".35" stop-color="#E52421"/><stop offset=".72" stop-color="#F5921E"/><stop offset="1" stop-color="#FFD21F"/></linearGradient>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-fb" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.4A8.5 8.5 0 1 1 21 11.5Z"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main" data-i18n="skip">Ba konteúdu prinsipál</a>
+
+<header class="header scrolled" id="header">
+  <div class="container header-in">
+    <a class="brand" href="/" aria-label="AICT-TL"><img class="brand-logo" src="/assets/img/logo.png" alt="AICT-TL" width="86" height="50"></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="/#about" data-i18n="nav.about">Kona-ba Ami</a>
+      <a href="/#objectives" data-i18n="nav.objectives">Objetivu</a>
+      <a href="/#programs" data-i18n="nav.programs">Programa</a>
+      <a href="/#membership" data-i18n="nav.membership">Membru</a>
+      <a href="/#structure" data-i18n="nav.structure">Estrutura</a>
+      <a href="/#news" data-i18n="nav.news" aria-current="page">Notísia</a>
+      <a href="/#contact" data-i18n="nav.contact">Kontaktu</a>
+    </nav>
+    <div class="header-actions">
+      <div class="lang" id="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="tet" aria-pressed="true" title="Tetun">TET</button>
+        <button type="button" data-lang="pt" aria-pressed="false" title="Português">PT</button>
+        <button type="button" data-lang="en" aria-pressed="false" title="English">EN</button>
+        <button type="button" data-lang="id" aria-pressed="false" title="Bahasa Indonesia">ID</button>
+      </div>
+      <button class="icon-btn" id="themeBtn" type="button" data-i18n-aria="theme.toggle" aria-label="Toggle theme">
+        <svg class="ico ico-moon"><use href="#i-moon"/></svg>
+        <svg class="ico ico-sun"><use href="#i-sun"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav" data-i18n-aria="nav.menu" aria-label="Menu">
+        <svg class="ico"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="container pp-wrap">
+  <a class="pp-back" href="/#news"><svg class="ico"><use href="#i-arrow"/></svg><span data-i18n="post.back">Fila ba notísia</span></a>
+  <article class="pp" id="post" aria-live="polite">
+    <p class="pp-load" id="ppLoad" data-i18n="post.loading">…</p>
+    {{NOSCRIPT}}
+  </article>
+  <section class="pp-more" id="ppMore" hidden>
+    <h2 data-i18n="post.more">Notísia seluk</h2>
+    <div class="pp-grid" id="ppGrid"></div>
+  </section>
+</main>
+
+<footer class="pv-foot container">
+  <span>© <span id="year"></span> AICT-TL</span>
+  <span class="pp-foot-links"><a href="/privacy" data-i18n="footer.privacy">Polítika Privasidade</a> · <a href="/admin/" data-i18n="footer.admin">Painél Administrasaun</a></span>
+</footer>
+<script src="/assets/js/post.js" defer></script>
+</body>
+</html>

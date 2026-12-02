@@ -194,6 +194,19 @@ addColumn('applications', 'consent_version', "TEXT NOT NULL DEFAULT ''");
 addColumn('news', 'body_format', "TEXT NOT NULL DEFAULT 'text'");
 addColumn('news', 'category_id', 'INTEGER REFERENCES news_categories(id) ON DELETE SET NULL');
 
+// Repair: an article written in the rich editor while the server was still running older code was stored as raw HTML
+// but flagged 'text' (it would show its tags on the site). Sanitise those and flag them 'html'. Safe to repeat.
+(() => {
+  const { sanitize } = require('./richtext');
+  const looksHtml = (v) => typeof v === 'string' && /^\s*<(p|h[1-6]|ul|ol|blockquote|div|hr)[\s>/]/i.test(v);
+  const upd = db.prepare("UPDATE news SET body=?, body_format='html' WHERE id=?");
+  for (const r of db.prepare("SELECT id, body FROM news WHERE body_format='text'").all()) {
+    let o; try { o = JSON.parse(r.body); } catch { continue; }
+    if (!o || typeof o !== 'object' || !Object.values(o).some(looksHtml)) continue;
+    upd.run(JSON.stringify(Object.fromEntries(Object.entries(o).map(([l, v]) => [l, typeof v === 'string' ? sanitize(v) : '']))), r.id);
+  }
+})();
+
 /* ---------- RBAC catalogue ---------- */
 const PERMISSIONS = [
   ['dashboard.view', 'Dashboard', 'View dashboard overview'],
