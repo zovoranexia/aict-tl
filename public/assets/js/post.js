@@ -74,7 +74,7 @@
       el('header', { class: 'pp-head' },
         el('div', { class: 'pp-meta' }, L(post.category) ? el('span', { class: 'post-cat', text: L(post.category) }) : null, el('time', { text: fmtDate(post.published_at) })),
         el('h1', { text: title })),
-      post.image ? el('img', { class: 'pp-cover', src: post.image, alt: '' }) : null,
+      // the cover image is for cards and link previews only: pictures inside the text are the article's own
       body, shareBar(title),
     ].filter(Boolean));
   }
