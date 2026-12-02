@@ -708,9 +708,11 @@ Untuk **Website**: berkas database `aict-tl.db`, folder `uploads` dikembalikan k
 Jika ada perubahan kode di GitHub, perbarui **satu aplikasi per kali** sebagai user `deploy`:
 
 ```bash
-/srv/aict/website/deploy/scripts/update.sh website
-/srv/aict/website/deploy/scripts/update.sh member
+bash /srv/aict/website/deploy/scripts/update.sh website
+bash /srv/aict/website/deploy/scripts/update.sh member
 ```
+
+> ⚠️ Jalankan **tanpa `sudo`**. Skrip memakai `sudo` sendiri hanya untuk cadangan dan restart. Jika seluruhnya dijalankan sebagai root, berkas hasil `git pull` menjadi milik root dan pembaruan berikutnya gagal.
 
 Skrip itu: (1) menampilkan daftar perubahan, (2) **membuat cadangan dulu**, (3) `git pull` (hanya fast-forward), (4) `npm ci`, (5) me-restart service, (6) memeriksa aplikasi menjawab. Jika gagal menjawab, skrip mencetak perintah **rollback** ke versi sebelumnya.
 
