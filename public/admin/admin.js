@@ -1,4 +1,4 @@
-/* AICT-TL admin dashboard — vanilla SPA. All rendering uses textContent (no innerHTML with data).
+/* AICT-TL admin dashboard — vanilla SPA. Rendering uses textContent; the only innerHTML is the news editor, which only ever receives output of cleanHtml().
    The server enforces RBAC on every call; the UI only hides what the user cannot do. */
 (() => {
   'use strict';
@@ -92,6 +92,264 @@
       tabs.append(b); box.append(el);
     });
     return { el: wrap, get: () => Object.fromEntries(LANGS.map(([l]) => [l, inputs[l].value])) };
+  }
+  /* ---------------- rich-text editor (news body) ----------------
+     A small contenteditable editor. Whatever it holds is passed through cleanHtml() (a DOM allow-list that
+     mirrors server/richtext.js) when loaded, pasted and read back; the server re-sanitises on save. */
+  const RT_ALIAS = { b: 'strong', i: 'em', strike: 's', del: 's', ins: 'u', h1: 'h2', h5: 'h4', h6: 'h4', div: 'p', section: 'p', article: 'p', header: 'p', footer: 'p', main: 'p', figure: 'p', figcaption: 'p', pre: 'p', center: 'p', table: 'p', thead: 'p', tbody: 'p', tfoot: 'p', tr: 'p', td: 'p', th: 'p', dd: 'p', dt: 'p' };
+  const RT_KEEP = new Set(['p', 'h2', 'h3', 'h4', 'blockquote', 'ul', 'ol', 'li', 'hr', 'br', 'strong', 'em', 'u', 's', 'a', 'img']);
+  const RT_DROP = new Set(['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math', 'noscript', 'template', 'textarea', 'select', 'head', 'title', 'link', 'meta']);
+  const rtHref = (v) => { const s = String(v || '').replace(/[\u0000-\u001f\u007f-\u009f\s]+/g, ''); return s.length <= 2000 && /^(?:https?:\/\/[^"'<>`]+|mailto:[^"'<>`]+|tel:[+\d().-]+|\/(?!\/)[^"'<>`]*|#[\w-]+)$/i.test(s) ? s : ''; };
+  const rtSrc = (v) => { const s = String(v || '').trim(); return s.length <= 500 && (/^\/uploads\/[\w.-]+$/.test(s) || /^https:\/\/[^\s"'<>`]+$/i.test(s)) ? s : ''; };
+  function cleanHtml(html) {
+    const doc = new DOMParser().parseFromString('<!doctype html><body>' + html, 'text/html'); // inert: nothing runs or loads
+    const out = document.createElement('div');
+    const walk = (src, dst) => {
+      for (const n of src.childNodes) {
+        if (n.nodeType === 3) { dst.append(document.createTextNode(n.nodeValue)); continue; }
+        if (n.nodeType !== 1) continue;
+        const raw = n.tagName.toLowerCase();
+        if (RT_DROP.has(raw)) continue;
+        const tag = RT_ALIAS[raw] || raw;
+        if (!RT_KEEP.has(tag)) { walk(n, dst); continue; }
+        const el = document.createElement(tag);
+        if (tag === 'a') { const href = rtHref(n.getAttribute('href')); if (!href) { walk(n, dst); continue; } el.setAttribute('href', href); if (/^https?:/i.test(href)) { el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener noreferrer'); } }
+        if (tag === 'img') { const src2 = rtSrc(n.getAttribute('src')); if (!src2) continue; el.setAttribute('src', src2); el.setAttribute('alt', (n.getAttribute('alt') || '').slice(0, 300)); }
+        if (/^(p|h2|h3|h4|blockquote)$/.test(tag)) {
+          const a = /\bta-(center|right|justify)\b/.exec(n.getAttribute('class') || '') || /text-align\s*:\s*(center|right|justify)/i.exec(n.getAttribute('style') || '') || /^(center|right|justify)$/i.exec(n.getAttribute('align') || '');
+          if (a) el.className = 'ta-' + a[1].toLowerCase();
+        }
+        walk(n, el);
+        if (/^(p|h2|h3|h4|blockquote|li)$/.test(tag) && !el.textContent.trim() && !el.querySelector('img,hr,ul,ol')) continue; // drop empty blocks
+        dst.append(el);
+      }
+    };
+    walk(doc.body, out);
+    return out.innerHTML;
+  }
+  function textToHtml(text) {
+    const box = document.createElement('div');
+    for (const para of String(text || '').split(/\n{2,}/).map((s) => s.trim()).filter(Boolean)) {
+      const p = document.createElement('p');
+      para.split('\n').forEach((line, i) => { if (i) p.append(document.createElement('br')); p.append(document.createTextNode(line)); });
+      box.append(p);
+    }
+    return box.innerHTML;
+  }
+  const rtEmpty = (html) => !/<img\b/.test(html) && html.replace(/<[^>]*>/g, '').replace(/&nbsp;|\s/g, '') === '';
+  const ED_ICONS = {
+    ul: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>',
+    ol: '<path d="M10 6h11M10 12h11M10 18h11M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>',
+    quote: '<path d="M3 21c3 0 7-1 7-8V5c0-1.25-.76-2-2-2H4c-1.25 0-2 .75-2 2v6c0 1.25.75 2 2 2h4M15 21c3 0 7-1 7-8V5c0-1.25-.76-2-2-2h-4c-1.25 0-2 .75-2 2v6c0 1.25.75 2 2 2h4"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+    unlink: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71M3 3l18 18"/>',
+    image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+    hr: '<path d="M3 12h18"/>',
+    undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>',
+    redo: '<path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/>',
+    left: '<path d="M3 6h18M3 12h12M3 18h16"/>', center: '<path d="M3 6h18M7 12h10M5 18h14"/>', right: '<path d="M3 6h18M9 12h12M5 18h16"/>', full: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+    clear: '<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>',
+  };
+  function edIcon(name) {
+    const s = document.createElementNS(NS, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ed-i'); s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = ED_ICONS[name]; // static strings above, never user data
+    return s;
+  }
+  function richI18nField(label, value = {}, format = 'html') {
+    const vals = { tet: '', pt: '', en: '', id: '', ...(value || {}) };
+    const areas = {}, codes = {}, panes = {}, tabBtns = {};
+    let active = LANGS[0][0], codeMode = false, saved = null;
+    const area = () => areas[active];
+
+    const tabs = h('div', { class: 'i18n-tabs', role: 'tablist' });
+    const modeVisual = h('button', { type: 'button', class: 'rte-mode on', text: 'Visual' });
+    const modeCode = h('button', { type: 'button', class: 'rte-mode', text: 'Code' });
+    const count = h('span', { class: 'rte-count' });
+    const stack = h('div', { class: 'rte-stack' });
+    const tools = h('div', { class: 'rte-tools', role: 'toolbar', 'aria-label': 'Format' });
+    const box = h('div', { class: 'i18n rte' }, tabs, tools, stack, h('div', { class: 'rte-foot' }, count));
+    const wrap = h('div', {}, h('span', { class: 'lbl', text: label }), box);
+
+    const inArea = () => { const s = getSelection(); return s && s.rangeCount && area().contains(s.anchorNode) ? s : null; };
+    const remember = () => { const s = inArea(); if (s) saved = s.getRangeAt(0).cloneRange(); };
+    const restore = () => { area().focus(); if (saved) { const s = getSelection(); s.removeAllRanges(); s.addRange(saved); } };
+    const isEmpty = (l) => rtEmpty(codeMode ? cleanHtml(codes[l].value) : cleanHtml(areas[l].innerHTML));
+    function refresh() {
+      const text = codeMode ? codes[active].value.replace(/<[^>]*>/g, ' ') : area().textContent;
+      const n = (text.match(/\S+/g) || []).length;
+      count.textContent = `Word count: ${n}`;
+      for (const [l] of LANGS) tabBtns[l].classList.toggle('filled', !isEmpty(l));
+      area().classList.toggle('is-empty', !area().textContent.trim() && !area().querySelector('img'));
+    }
+    function cmd(name, arg) {
+      if (codeMode) return;
+      area().focus();
+      document.execCommand(name, false, arg);
+      remember(); refresh(); syncState();
+    }
+
+    /* ---- panes (one per language) ---- */
+    LANGS.forEach(([l, name], idx) => {
+      const a = h('div', { class: 'rte-area', contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': `${label} (${name})` });
+      a.innerHTML = (format === 'text' ? textToHtml(vals[l]) : cleanHtml(vals[l])) || '<p><br></p>'; // cleaned DOM output only
+      const c = h('textarea', { class: 'rte-code', spellcheck: 'false', rows: 14, hidden: true, 'aria-label': `HTML (${name})` });
+      a.addEventListener('input', () => { refresh(); remember(); });
+      a.addEventListener('keyup', () => { remember(); syncState(); });
+      a.addEventListener('mouseup', () => { remember(); syncState(); });
+      a.addEventListener('focus', () => { try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch { /* ignore */ } });
+      a.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openLink(); } });
+      a.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const dt = e.clipboardData; if (!dt) return;
+        const html = dt.getData('text/html');
+        const clean = html ? cleanHtml(html) : textToHtml(dt.getData('text/plain'));
+        if (clean) document.execCommand('insertHTML', false, clean);
+      });
+      a.addEventListener('drop', (e) => { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) e.preventDefault(); });
+      c.addEventListener('input', refresh);
+      const pane = h('div', { class: 'rte-pane', hidden: idx !== 0 }, a, h('div', { class: 'rte-ph', 'aria-hidden': 'true', text: 'Write the article here…' }), c); // real text node so the dashboard translator can translate it
+      areas[l] = a; codes[l] = c; panes[l] = pane; stack.append(pane);
+      const b = h('button', { type: 'button', role: 'tab', 'aria-selected': idx === 0 ? 'true' : 'false', class: idx === 0 ? 'on' : '', text: name, onclick: () => {
+        remember(); active = l; saved = null;
+        for (const [k] of LANGS) panes[k].hidden = k !== l;
+        [...tabs.querySelectorAll('[role=tab]')].forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); });
+        (codeMode ? codes[l] : areas[l]).focus(); refresh(); syncState();
+      } });
+      tabBtns[l] = b; tabs.append(b);
+    });
+    tabs.append(h('span', { class: 'sp' }), modeVisual, modeCode);
+
+    /* ---- Visual / Code ---- */
+    const pretty = (s) => s.replace(/(<\/(?:p|h[234]|li|ul|ol|blockquote)>|<hr>)/g, '$1\n').trim();
+    function setMode(code) {
+      if (code === codeMode) return;
+      for (const [l] of LANGS) {
+        if (code) { codes[l].value = pretty(cleanHtml(areas[l].innerHTML)); }
+        else { areas[l].innerHTML = cleanHtml(codes[l].value) || '<p><br></p>'; }
+        areas[l].hidden = code; codes[l].hidden = !code;
+      }
+      codeMode = code;
+      modeVisual.classList.toggle('on', !code); modeCode.classList.toggle('on', code);
+      tools.classList.toggle('off', code);
+      tools.querySelectorAll('button,select').forEach((x) => { x.disabled = code || x.dataset.locked === '1'; });
+      (code ? codes[active] : areas[active]).focus(); refresh();
+    }
+    modeVisual.addEventListener('click', () => setMode(false));
+    modeCode.addEventListener('click', () => setMode(true));
+
+    /* ---- toolbar ---- */
+    const stateBtns = [];
+    const keepFocus = (e) => { if (e.target.closest('button')) e.preventDefault(); }; // keep the selection while clicking
+    tools.addEventListener('mousedown', keepFocus);
+    const fmtSel = h('select', { class: 'rte-sel', 'aria-label': 'Paragraph format', title: 'Paragraph format' },
+      [['p', 'Paragraph'], ['h2', 'Heading 2'], ['h3', 'Heading 3'], ['h4', 'Heading 4']].map(([v, t]) => h('option', { value: v, text: t })));
+    fmtSel.addEventListener('change', () => { restore(); cmd('formatBlock', '<' + fmtSel.value + '>'); });
+    tools.append(fmtSel);
+    function tool(title, content, run, stateCmd, locked) {
+      const b = h('button', { type: 'button', class: 'rte-b', title, 'aria-label': title, onclick: run }, content);
+      if (stateCmd) stateBtns.push([b, stateCmd]);
+      if (locked) b.dataset.locked = '1';
+      tools.append(b); return b;
+    }
+    const sep = () => tools.append(h('span', { class: 'rte-sep', 'aria-hidden': 'true' }));
+    sep();
+    tool('Bold', h('b', { text: 'B' }), () => cmd('bold'), 'bold');
+    tool('Italic', h('i', { text: 'I' }), () => cmd('italic'), 'italic');
+    tool('Underline', h('u', { text: 'U' }), () => cmd('underline'), 'underline');
+    tool('Strikethrough', h('s', { text: 'S' }), () => cmd('strikeThrough'), 'strikeThrough');
+    sep();
+    tool('Bulleted list', edIcon('ul'), () => cmd('insertUnorderedList'), 'insertUnorderedList');
+    tool('Numbered list', edIcon('ol'), () => cmd('insertOrderedList'), 'insertOrderedList');
+    const quoteBtn = tool('Quote', edIcon('quote'), () => cmd('formatBlock', document.queryCommandValue('formatBlock') === 'blockquote' ? '<p>' : '<blockquote>'));
+    sep();
+    tool('Align left', edIcon('left'), () => cmd('justifyLeft'), 'justifyLeft');
+    tool('Align center', edIcon('center'), () => cmd('justifyCenter'), 'justifyCenter');
+    tool('Align right', edIcon('right'), () => cmd('justifyRight'), 'justifyRight');
+    tool('Justify', edIcon('full'), () => cmd('justifyFull'), 'justifyFull');
+    sep();
+    tool('Insert link', edIcon('link'), () => openLink());
+    tool('Remove link', edIcon('unlink'), () => cmd('unlink'));
+    const imgBtn = tool('Insert image', edIcon('image'), () => fileIn.click(), null, !can('media.upload'));
+    imgBtn.disabled = !can('media.upload');
+    tool('Horizontal line', edIcon('hr'), () => cmd('insertHorizontalRule'));
+    sep();
+    tool('Clear formatting', edIcon('clear'), () => cmd('removeFormat'));
+    tool('Undo', edIcon('undo'), () => cmd('undo'));
+    tool('Redo', edIcon('redo'), () => cmd('redo'));
+
+    function syncState() {
+      if (codeMode || !inArea()) return;
+      for (const [b, c] of stateBtns) { let on = false; try { on = document.queryCommandState(c); } catch { /* ignore */ } b.classList.toggle('on', on); }
+      let v = ''; try { v = document.queryCommandValue('formatBlock').toLowerCase().replace(/[<>]/g, ''); } catch { /* ignore */ }
+      fmtSel.value = ['p', 'h2', 'h3', 'h4'].includes(v) ? v : 'p';
+      quoteBtn.classList.toggle('on', v === 'blockquote');
+    }
+    document.addEventListener('selectionchange', () => { if (box.isConnected && inArea()) syncState(); });
+
+    /* ---- link popover ---- */
+    const urlIn = h('input', { type: 'text', inputmode: 'url', placeholder: 'https://…', 'aria-label': 'Link address (URL)' });
+    const linkPop = h('div', { class: 'rte-pop', hidden: true }, h('label', {}, h('span', { text: 'Link address (URL)' }), urlIn),
+      btn('Apply', 'sm primary', () => applyLink()), btn('Cancel', 'sm', () => { linkPop.hidden = true; restore(); }));
+    function openLink() {
+      if (codeMode) return;
+      remember();
+      const s = inArea(); const a = s && s.anchorNode && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement)?.closest('a');
+      urlIn.value = a ? a.getAttribute('href') || '' : '';
+      linkPop.hidden = false; urlIn.focus(); urlIn.select();
+    }
+    function applyLink() {
+      let u = urlIn.value.trim();
+      if (u && !/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(u)) u = 'https://' + u;
+      const href = rtHref(u);
+      if (!href) { toast('Enter a valid link: https://…, mailto: or a path starting with /', true); urlIn.focus(); return; }
+      linkPop.hidden = true; restore();
+      if (saved && saved.collapsed) document.execCommand('insertHTML', false, `<a href="${href.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">${href.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</a>`);
+      else document.execCommand('createLink', false, href);
+      remember(); refresh();
+    }
+    urlIn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); applyLink(); }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); linkPop.hidden = true; restore(); }
+    });
+
+    /* ---- image popover (upload, then ask for the alternative text) ---- */
+    const fileIn = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', hidden: true });
+    const altIn = h('input', { type: 'text', maxlength: 300, 'aria-label': 'Alternative text (describe the image)' });
+    const prev = h('img', { class: 'thumb', alt: '' });
+    let pendingUrl = '';
+    const imgPop = h('div', { class: 'rte-pop', hidden: true }, prev, h('label', {}, h('span', { text: 'Alternative text (describe the image)' }), altIn),
+      btn('Insert', 'sm primary', () => insertImage()), btn('Cancel', 'sm', () => { imgPop.hidden = true; restore(); }));
+    function insertImage() {
+      imgPop.hidden = true; restore();
+      const alt = altIn.value.trim().replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+      document.execCommand('insertHTML', false, `<img src="${pendingUrl}" alt="${alt}">`);
+      remember(); refresh();
+    }
+    fileIn.addEventListener('change', guard(async () => {
+      const f = fileIn.files[0]; if (!f) return;
+      remember();
+      const fd = new FormData(); fd.append('file', f);
+      imgBtn.disabled = true;
+      try {
+        const r = await api('/admin/upload', { method: 'POST', form: fd });
+        pendingUrl = r.url; prev.src = r.url; altIn.value = ''; imgPop.hidden = false; altIn.focus();
+      } finally { imgBtn.disabled = !can('media.upload'); fileIn.value = ''; }
+    }));
+    altIn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); insertImage(); }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); imgPop.hidden = true; restore(); }
+    });
+    tools.after(linkPop, imgPop, fileIn);
+    refresh();
+
+    return {
+      el: wrap,
+      get: () => Object.fromEntries(LANGS.map(([l]) => {
+        const html = cleanHtml(codeMode ? codes[l].value : areas[l].innerHTML);
+        return [l, rtEmpty(html) ? '' : html];
+      })),
+    };
   }
   function textField(label, value = '', { type = 'text', required, max, help, name } = {}) {
     const input = h('input', { type, required, maxlength: max, name });
@@ -255,7 +513,7 @@
       const f = {
         title: i18nField('Title', row?.title),
         excerpt: i18nField('Excerpt (shown on the card)', row?.excerpt, { multiline: true, rows: 2 }),
-        body: i18nField('Body (blank line = new paragraph; plain text)', row?.body, { multiline: true, rows: 10 }),
+        body: richI18nField('Body', row?.body, row?.body_format || 'html'),
         image: imageField('Cover image', row?.image),
         status: selectField('Status', [['draft', 'Draft'], ['published', 'Published']], row?.status || 'draft'),
       };

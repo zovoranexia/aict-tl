@@ -355,7 +355,9 @@
       $('#nmDate').textContent = fmtDate(n.published_at);
       const img = $('#nmImg');
       if (n.image) { img.src = n.image; img.hidden = false; } else { img.hidden = true; img.removeAttribute('src'); }
-      $('#nmBody').replaceChildren(...L(n.body).split(/\n{2,}/).filter(Boolean).map((para) => h('p', { text: para })));
+      const nb = $('#nmBody');
+      if (n.body_format === 'html') { nb.classList.add('rich'); nb.innerHTML = L(n.body); } // sanitised on the server (allow-list); the CSP also blocks scripts
+      else { nb.classList.remove('rich'); nb.replaceChildren(...L(n.body).split(/\n{2,}/).filter(Boolean).map((para) => h('p', { text: para }))); }
       if (!modal.open) modal.showModal();
     } catch { history.replaceState(null, '', '#news'); }
   }

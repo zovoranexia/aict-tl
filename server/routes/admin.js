@@ -8,6 +8,7 @@ const multer = require('multer');
 const { db, audit, tx, ALL } = require('../db');
 const { can, requireAuth } = require('../auth');
 const U = require('../util');
+const RT = require('../richtext');
 const { wrap, bad, HttpError } = U;
 
 const router = express.Router();
@@ -59,6 +60,10 @@ function crud(route, table, { i18nFields = [], order, parse, perm = route, extra
 }
 
 /* ---- News ---- */
+function sanitizeI18n(v) {
+  const src = typeof v === 'string' ? U.parseI18n(v) : (v || {});
+  return Object.fromEntries(U.LANGS.map((l) => [l, RT.sanitize(src[l])]));
+}
 crud('news', 'news', {
   i18nFields: ['title', 'excerpt', 'body'],
   order: 'COALESCE(published_at, created_at) DESC, id DESC',
@@ -75,7 +80,9 @@ crud('news', 'news', {
     const d = {
       slug, title,
       excerpt: U.cleanI18n(b.excerpt, 'Excerpt', 400, false),
-      body: U.cleanI18n(b.body, 'Body', 20000),
+      // the editor sends HTML; it is rebuilt through the allow-list sanitiser before it is stored
+      body: U.cleanI18n(sanitizeI18n(b.body), 'Body', 60000),
+      body_format: 'html',
       image: U.mediaPath(b.image),
       status,
     };

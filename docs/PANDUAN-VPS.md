@@ -337,6 +337,8 @@ Jawab `yes` untuk fingerprint GitHub. Pesan `Hi zovoranexia/aict-tl-member! You'
 git clone git@github-aict-member:zovoranexia/aict-tl-member.git /srv/aict/member
 ```
 
+**✅ Periksa:** `ls /srv/aict/member/package.json` harus menampilkan berkas itu. Jika muncul `No such file or directory`, clone di atas belum berhasil; jangan lanjut ke 7.3 sebelum berhasil. Penyebab umum: `Permission denied (publickey)` (deploy key belum ditambahkan di repositori yang benar atau nama `Host` di `~/.ssh/config` tidak sama dengan yang dipakai pada perintah `git clone`).
+
 ### 7.3 Pasang dependensi
 
 ```bash
@@ -473,11 +475,17 @@ sudo cp /srv/aict/website/deploy/caddy/Caddyfile /etc/caddy/Caddyfile
 sudo nano /etc/caddy/Caddyfile
 ```
 
-Ganti **semua** `ict.org.tl` dengan domain Anda (4 tempat: email, `www`, domain utama, subdomain `member`). Atau sekaligus:
+Ganti **semua** `ict.org.tl` dengan domain Anda (4 tempat: email, `www`, domain utama, subdomain `member`). Atau sekaligus. Isi `DOMAIN` dengan domain **asli** Anda (tanpa `www`, tanpa `https://`), lalu jalankan keduanya sebagai satu blok:
 
 ```bash
-sudo sed -i 's/ict\.org\.tl/DOMAIN_ANDA/g' /etc/caddy/Caddyfile      # ganti DOMAIN_ANDA, mis. contoh.tl
+DOMAIN=contoh.tl        # <- ganti dengan domain asli Anda
+sudo sed -i "s/ict\.org\.tl/$DOMAIN/g" /etc/caddy/Caddyfile
+grep -n "$DOMAIN" /etc/caddy/Caddyfile
 ```
+
+> ⚠️ Jangan menyalin kata `DOMAIN_ANDA` atau `domain_anda` apa adanya. Itu hanya contoh, dan Caddy akan mencoba meminta sertifikat untuk domain palsu itu.
+
+**✅ Periksa dulu sebelum lanjut:** `grep -c "ict.org.tl" /etc/caddy/Caddyfile` harus `0` (kecuali domain Anda memang `ict.org.tl`), dan baris `www.`, domain utama, serta `member.` harus berisi domain asli Anda dalam teks biasa (tanpa tanda `[...]` atau `(https://...)`; itu sisa salinan dari tampilan yang mengubah teks menjadi tautan).
 
 Uji dan muat ulang:
 

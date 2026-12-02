@@ -90,7 +90,7 @@ router.get('/content', wrap((_req, res) => {
 }));
 
 router.get('/news/:slug', wrap((req, res) => {
-  const r = db.prepare("SELECT id,slug,title,excerpt,body,image,published_at FROM news WHERE slug=? AND status='published'").get(req.params.slug);
+  const r = db.prepare("SELECT id,slug,title,excerpt,body,body_format,image,published_at FROM news WHERE slug=? AND status='published'").get(req.params.slug);
   if (!r) return res.status(404).json({ error: 'Not found' });
   res.json(withI18n(r, ['title', 'excerpt', 'body']));
 }));

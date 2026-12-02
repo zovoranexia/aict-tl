@@ -130,6 +130,45 @@ td.act { white-space: nowrap; text-align: right; display: table-cell; } td.act .
 .i18n-tabs button.filled:not(.on)::after { content: ""; position: absolute; right: 6px; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
 .i18n textarea, .i18n input { width: 100%; border: 0; background: transparent; padding: .7rem .9rem; font: inherit; font-weight: 500; color: var(--text); display: block; }
 .i18n textarea { resize: vertical; min-height: 90px; } .i18n textarea:focus, .i18n input:focus { outline: none; }
+/* Rich-text editor (news body) */
+.rte .i18n-tabs .sp { flex: 1; }
+.i18n-tabs .rte-mode { flex: none; padding: .38rem .75rem; background: transparent; color: var(--muted); letter-spacing: .02em; font-size: .75rem; }
+.i18n-tabs .rte-mode.on { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+.rte-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 1px; padding: 6px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.rte-tools.off { opacity: .5; }
+.rte-b { width: 32px; height: 32px; display: inline-grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--text); font-size: .95rem; padding: 0; }
+.rte-b:hover:not(:disabled) { background: var(--surface-2); }
+.rte-b.on { background: rgba(229, 36, 33, .13); color: var(--red); }
+.rte-b:disabled { opacity: .4; cursor: not-allowed; }
+.ed-i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rte-sep { width: 1px; height: 22px; margin: 0 3px; background: var(--line); }
+.rte-sel { border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--text); font: inherit; font-size: .85rem; padding: .3rem .5rem; max-width: 9.5rem; }
+.rte-pop { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .6rem; padding: .7rem .8rem; background: var(--surface); border-bottom: 1px solid var(--line); }
+.rte-pop label { flex: 1 1 220px; display: grid; gap: .25rem; font-size: .78rem; font-weight: 700; color: var(--muted); }
+.rte-pop input { border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: .5rem .7rem; font-weight: 500; }
+.rte-pop input:focus { outline: 2px solid var(--orange); }
+.rte-pop .thumb { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; }
+.rte-area { position: relative; min-height: 340px; max-height: 62vh; overflow: auto; padding: 1rem 1.15rem; background: var(--surface-2); font-size: 1rem; line-height: 1.7; outline: none; word-wrap: break-word; }
+.rte-area:focus { background: var(--surface); }
+.rte-pane { position: relative; }
+.rte-ph { display: none; position: absolute; top: 1rem; left: 1.15rem; color: var(--muted); pointer-events: none; }
+.rte-area.is-empty + .rte-ph { display: block; }
+.rte-area > :first-child { margin-top: 0; }
+.rte-area p { margin: 0 0 .9em; }
+.rte-area h2 { font-size: 1.5rem; font-weight: 800; margin: 1.1em 0 .45em; line-height: 1.25; }
+.rte-area h3 { font-size: 1.25rem; font-weight: 800; margin: 1em 0 .4em; line-height: 1.3; }
+.rte-area h4 { font-size: 1.05rem; font-weight: 800; margin: 1em 0 .35em; }
+.rte-area blockquote { margin: 0 0 1em; padding: .1em 0 .1em 1rem; border-left: 4px solid var(--orange); color: var(--muted); }
+.rte-area ul, .rte-area ol { margin: 0 0 .9em; padding-left: 1.6rem; }
+.rte-area a { color: var(--red); text-decoration: underline; }
+.rte-area img { max-width: 100%; height: auto; border-radius: 10px; }
+.rte-area hr { border: 0; border-top: 1px solid var(--line); margin: 1.2em 0; }
+.rte-area .ta-center, .rte-area [style*="text-align: center"] { text-align: center; }
+.rte-area .ta-right, .rte-area [style*="text-align: right"] { text-align: right; }
+.rte-area .ta-justify, .rte-area [style*="text-align: justify"] { text-align: justify; }
+.rte-code { min-height: 340px; max-height: 62vh; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace !important; font-size: .85rem !important; line-height: 1.55; }
+.rte-foot { padding: .35rem .9rem; border-top: 1px solid var(--line); background: var(--surface); font-size: .78rem; color: var(--muted); }
+
 .lbl { display: block; font-weight: 600; font-size: .84rem; margin-bottom: .35rem; }
 .imgpick { display: flex; align-items: center; gap: .9rem; margin-bottom: 1rem; }
 .imgpick .thumb { width: 68px; height: 68px; }

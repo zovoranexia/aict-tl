@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS news (
   slug TEXT NOT NULL UNIQUE,
   title TEXT NOT NULL,        -- JSON i18n
   excerpt TEXT NOT NULL,      -- JSON i18n
-  body TEXT NOT NULL,         -- JSON i18n (plain text, paragraphs separated by blank line)
+  body TEXT NOT NULL,         -- JSON i18n: sanitised HTML when body_format='html', else plain text (blank line = paragraph)
   image TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published')),
   published_at TEXT,
@@ -184,6 +184,8 @@ function addColumn(table, col, ddl) {
 }
 addColumn('messages', 'consent_version', "TEXT NOT NULL DEFAULT ''");
 addColumn('applications', 'consent_version', "TEXT NOT NULL DEFAULT ''");
+// 'text' = legacy plain-text article, 'html' = written in the rich-text editor (stored sanitised)
+addColumn('news', 'body_format', "TEXT NOT NULL DEFAULT 'text'");
 
 /* ---------- RBAC catalogue ---------- */
 const PERMISSIONS = [
