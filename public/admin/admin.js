@@ -564,7 +564,7 @@
       row = (await api('/admin/news')).find((r) => String(r.id) === arg);
       if (!row) { location.hash = '#/news'; return; }
     }
-    const sync = langSync();
+    const sync = langSync(LANGS.some(([l]) => l === I18N.lang) ? I18N.lang : LANGS[0][0]); // start in the dashboard's own language
     const f = {
       title: i18nField('Title', row?.title, { sync, cls: 'post-title' }),
       excerpt: i18nField('Excerpt (shown on the card)', row?.excerpt, { multiline: true, rows: 3, sync }),
@@ -617,6 +617,12 @@
       paint();
     });
 
+    // picking another dashboard language at the top also switches the editor's language tab
+    const follow = (e) => {
+      if (!root.isConnected) { document.removeEventListener('i18n:change', follow); return; }
+      if (LANGS.some(([l]) => l === e.detail.lang)) { sync.set(e.detail.lang); bar.paint(); }
+    };
+    document.addEventListener('i18n:change', follow);
     root.style.setProperty('--topbar-h', ($('.top')?.offsetHeight || 64) + 'px');
     paint(); bar.paint();
     root.append(h('div', { class: 'post-ed' },
