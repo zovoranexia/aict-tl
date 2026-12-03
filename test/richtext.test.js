@@ -92,3 +92,10 @@ test('news: HTML body is sanitised on save and published with its format', async
   const empty = await call('POST', '/api/admin/news', { title: { tet: 'Empty' }, excerpt: { tet: 'x' }, body: { tet: '<p><br></p>' } });
   assert.equal(empty.status, 400);
 });
+
+test('sanitiser keeps only the known picture placements', () => {
+  assert.equal(sanitize('<img src="/uploads/a.png" alt="A" class="img-left">'), '<p><img src="/uploads/a.png" alt="A" class="img-left" loading="lazy"></p>');
+  assert.equal(sanitize('<img src="/uploads/a.png" class="img-center evil" onclick="x()">'), '<p><img src="/uploads/a.png" alt="" class="img-center" loading="lazy"></p>');
+  assert.equal(sanitize('<img src="/uploads/a.png" align="right">'), '<p><img src="/uploads/a.png" alt="" class="img-right" loading="lazy"></p>');
+  assert.equal(sanitize('<img src="/uploads/a.png" class="is-sel img-huge">'), '<p><img src="/uploads/a.png" alt="" loading="lazy"></p>', 'unknown classes are dropped');
+});

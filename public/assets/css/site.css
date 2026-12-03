@@ -458,3 +458,9 @@ html.js .org.in .seats li:nth-child(5) { transition-delay: .85s; }
 @media (max-width: 560px) { .foot-in { grid-template-columns: 1fr; gap: 2rem; } }
 .footer .social a { border-color: rgba(255, 255, 255, .22); }
 .post-cat { align-self: flex-start; font-size: .72rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--red); background: color-mix(in srgb, var(--red) 10%, transparent); padding: .22rem .6rem; border-radius: 999px; }
+/* pictures placed left / right / centre in an article */
+.rt img.img-left { float: left; max-width: 50%; margin: .3em 1.4em .8em 0; }
+.rt img.img-right { float: right; max-width: 50%; margin: .3em 0 .8em 1.4em; }
+.rt img.img-center { margin-inline: auto; }
+.rt::after { content: ""; display: block; clear: both; }
+@media (max-width: 600px) { .rt img.img-left, .rt img.img-right { float: none; max-width: 100%; margin: .6em auto; } }

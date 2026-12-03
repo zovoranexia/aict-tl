@@ -465,5 +465,11 @@
  "Manage categories": "Kelola kategori",
  "News categories": "Kategori berita",
  "Edit category": "Edit kategori",
- "New category": "Kategori baru"
+ "New category": "Kategori baru",
+ "Align image left": "Rata kiri gambar",
+ "Align image center": "Rata tengah gambar",
+ "Align image right": "Rata kanan gambar",
+ "No alignment": "Tanpa perataan",
+ "Edit alt text": "Edit teks alternatif",
+ "Remove image": "Hapus gambar"
 }

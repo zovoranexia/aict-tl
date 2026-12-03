@@ -257,3 +257,11 @@ td.act { white-space: nowrap; text-align: right; display: table-cell; } td.act .
 .post-when-panel input { width: 100%; font: inherit; padding: .55rem .7rem; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--text); }
 .post-when-btns { display: flex; flex-wrap: wrap; gap: .5rem; }
 .post-managecat { font-size: .8rem; font-weight: 700; text-decoration: underline; }
+/* Pictures inside the editor: placement + the floating picture toolbar */
+.rte-area img { cursor: pointer; }
+.rte-area img.is-sel { outline: 3px solid var(--orange); outline-offset: 2px; }
+.rte-area img.img-left { float: left; max-width: 50%; margin: .3em 1.2em .8em 0; }
+.rte-area img.img-right { float: right; max-width: 50%; margin: .3em 0 .8em 1.2em; }
+.rte-area img.img-center { display: block; margin-inline: auto; }
+.rte-area::after { content: ""; display: block; clear: both; }
+.rte-imgbar { position: absolute; z-index: 4; display: flex; align-items: center; gap: 1px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .4); }

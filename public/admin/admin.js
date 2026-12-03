@@ -148,7 +148,7 @@
         if (!RT_KEEP.has(tag)) { walk(n, dst); continue; }
         const el = document.createElement(tag);
         if (tag === 'a') { const href = rtHref(n.getAttribute('href')); if (!href) { walk(n, dst); continue; } el.setAttribute('href', href); if (/^https?:/i.test(href)) { el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener noreferrer'); } }
-        if (tag === 'img') { const src2 = rtSrc(n.getAttribute('src')); if (!src2) continue; el.setAttribute('src', src2); el.setAttribute('alt', (n.getAttribute('alt') || '').slice(0, 300)); }
+        if (tag === 'img') { const src2 = rtSrc(n.getAttribute('src')); if (!src2) continue; el.setAttribute('src', src2); el.setAttribute('alt', (n.getAttribute('alt') || '').slice(0, 300)); const pl = /\bimg-(left|center|right)\b/.exec(n.getAttribute('class') || ''); if (pl) el.className = 'img-' + pl[1]; }
         if (/^(p|h2|h3|h4|blockquote)$/.test(tag)) {
           const a = /\bta-(center|right|justify)\b/.exec(n.getAttribute('class') || '') || /text-align\s*:\s*(center|right|justify)/i.exec(n.getAttribute('style') || '') || /^(center|right|justify)$/i.exec(n.getAttribute('align') || '');
           if (a) el.className = 'ta-' + a[1].toLowerCase();
@@ -179,6 +179,12 @@
     unlink: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71M3 3l18 18"/>',
     image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
     hr: '<path d="M3 12h18"/>',
+    imgleft: '<rect x="3" y="4" width="9" height="8" rx="1"/><path d="M15 5h6M15 9h6M3 16h18M3 20h18"/>',
+    imgright: '<rect x="12" y="4" width="9" height="8" rx="1"/><path d="M3 5h6M3 9h6M3 16h18M3 20h18"/>',
+    imgcenter: '<rect x="7" y="4" width="10" height="8" rx="1"/><path d="M3 16h18M3 20h18"/>',
+    imgnone: '<rect x="3" y="4" width="10" height="8" rx="1"/><path d="M3 16h18M3 20h18"/>',
+    pencil: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
     undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>',
     redo: '<path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/>',
     left: '<path d="M3 6h18M3 12h12M3 18h16"/>', center: '<path d="M3 6h18M7 12h10M5 18h14"/>', right: '<path d="M3 6h18M9 12h12M5 18h16"/>', full: '<path d="M3 6h18M3 12h18M3 18h18"/>',
@@ -233,7 +239,8 @@
       a.addEventListener('keyup', () => { remember(); syncState(); });
       a.addEventListener('mouseup', () => { remember(); syncState(); });
       a.addEventListener('focus', () => { try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch { /* ignore */ } });
-      a.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openLink(); } });
+      a.addEventListener('keydown', (e) => { hideBar(); if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openLink(); } });
+      a.addEventListener('click', (e) => { const img = e.target.closest && e.target.closest('img'); if (img && a.contains(img)) selectImg(img); else hideBar(); });
       a.addEventListener('paste', (e) => {
         e.preventDefault();
         const dt = e.clipboardData; if (!dt) return;
@@ -254,7 +261,7 @@
       tabBtns[l] = b; tabs.append(b);
     });
     function switchTo(l) {
-      remember(); active = l; saved = null;
+      hideBar(); remember(); active = l; saved = null;
       for (const [k] of LANGS) panes[k].hidden = k !== l;
       refresh(); syncState();
     }
@@ -266,6 +273,7 @@
     const pretty = (s) => s.replace(/(<\/(?:p|h[234]|li|ul|ol|blockquote)>|<hr>)/g, '$1\n').trim();
     function setMode(code) {
       if (code === codeMode) return;
+      hideBar();
       for (const [l] of LANGS) {
         if (code) { codes[l].value = pretty(cleanHtml(areas[l].innerHTML)); }
         else { areas[l].innerHTML = cleanHtml(codes[l].value) || '<p><br></p>'; }
@@ -359,10 +367,14 @@
     const fileIn = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', hidden: true });
     const altIn = h('input', { type: 'text', maxlength: 300, 'aria-label': 'Alternative text (describe the image)' });
     const prev = h('img', { class: 'thumb', alt: '' });
-    let pendingUrl = '';
+    let pendingUrl = '', editingAlt = false;
+    const imgOk = btn('Insert', 'sm primary', () => insertImage());
     const imgPop = h('div', { class: 'rte-pop', hidden: true }, prev, h('label', {}, h('span', { text: 'Alternative text (describe the image)' }), altIn),
-      btn('Insert', 'sm primary', () => insertImage()), btn('Cancel', 'sm', () => { imgPop.hidden = true; restore(); }));
+      imgOk, btn('Cancel', 'sm', () => { imgPop.hidden = true; editingAlt = false; imgOk.textContent = 'Insert'; restore(); }));
     function insertImage() {
+      if (editingAlt && selImg) { // changing the alt text of a picture already in the article
+        selImg.setAttribute('alt', altIn.value.trim().slice(0, 300)); imgPop.hidden = true; editingAlt = false; imgOk.textContent = 'Insert'; picChanged(); return;
+      }
       imgPop.hidden = true; restore();
       const alt = altIn.value.trim().replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
       document.execCommand('insertHTML', false, `<img src="${pendingUrl}" alt="${alt}">`);
@@ -375,13 +387,50 @@
       imgBtn.disabled = true;
       try {
         const r = await api('/admin/upload', { method: 'POST', form: fd });
-        pendingUrl = r.url; prev.src = r.url; altIn.value = ''; imgPop.hidden = false; altIn.focus();
+        pendingUrl = r.url; editingAlt = false; imgOk.textContent = 'Insert'; prev.src = r.url; altIn.value = ''; imgPop.hidden = false; altIn.focus();
       } finally { imgBtn.disabled = !can('media.upload'); fileIn.value = ''; }
     }));
     altIn.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); insertImage(); }
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); imgPop.hidden = true; restore(); }
     });
+    /* ---- picture toolbar: click a picture to place it left / centre / right, edit its alt text, or remove it ---- */
+    let selImg = null;
+    const placeOf = (img) => (/\bimg-(left|center|right)\b/.exec(img.className) || [])[1] || '';
+    const pBtn = (title, ic, run) => h('button', { type: 'button', class: 'rte-b', title, 'aria-label': title, onclick: run }, edIcon(ic));
+    const placeBtns = {
+      left: pBtn('Align image left', 'imgleft', () => placePic('left')),
+      center: pBtn('Align image center', 'imgcenter', () => placePic('center')),
+      right: pBtn('Align image right', 'imgright', () => placePic('right')),
+      none: pBtn('No alignment', 'imgnone', () => placePic('')),
+    };
+    const imgBar = h('div', { class: 'rte-imgbar', role: 'toolbar', 'aria-label': 'Image', hidden: true }, Object.values(placeBtns), h('span', { class: 'rte-sep', 'aria-hidden': 'true' }),
+      pBtn('Edit alt text', 'pencil', () => { if (!selImg) return; editingAlt = true; prev.src = selImg.getAttribute('src'); altIn.value = selImg.getAttribute('alt') || ''; imgOk.textContent = 'Apply'; imgPop.hidden = false; altIn.focus(); }),
+      pBtn('Remove image', 'x', () => { if (!selImg) return; const g = selImg; hideBar(); g.remove(); area().dispatchEvent(new Event('input', { bubbles: true })); }));
+    imgBar.addEventListener('mousedown', (e) => e.preventDefault());
+    function placePic(p) {
+      if (!selImg) return;
+      selImg.classList.remove('img-left', 'img-center', 'img-right');
+      if (p) selImg.classList.add('img-' + p);
+      picChanged();
+    }
+    function picChanged() { area().dispatchEvent(new Event('input', { bubbles: true })); posBar(); }
+    function selectImg(img) { hideBar(); selImg = img; img.classList.add('is-sel'); posBar(); }
+    function hideBar() { if (selImg) selImg.classList.remove('is-sel'); selImg = null; imgBar.hidden = true; imgOk.textContent = 'Insert'; editingAlt = false; }
+    function posBar() {
+      if (!selImg || !selImg.isConnected) { hideBar(); return; }
+      const pane = panes[active];
+      if (imgBar.parentNode !== pane) pane.append(imgBar);
+      imgBar.hidden = false;
+      const r = selImg.getBoundingClientRect(), p = pane.getBoundingClientRect();
+      const w = imgBar.offsetWidth, hh = imgBar.offsetHeight;
+      let top = r.top - p.top - hh - 6;
+      if (top < 0) top = r.top - p.top + 8; // a picture at the very top: float the bar over it
+      const left = Math.max(4, Math.min(r.left - p.left + r.width / 2 - w / 2, p.width - w - 4));
+      imgBar.style.top = top + 'px'; imgBar.style.left = left + 'px';
+      for (const [k, b] of Object.entries(placeBtns)) b.classList.toggle('on', placeOf(selImg) === k || (k === 'none' && !placeOf(selImg)));
+    }
+
     if (sync) { modeVisual.dataset.keep = '1'; modeCode.dataset.keep = '1'; tools.append(h('span', { class: 'sp' }), modeVisual, modeCode); }
     tools.after(linkPop, imgPop, fileIn);
     refresh(); markAll();

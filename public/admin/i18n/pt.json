@@ -461,5 +461,11 @@
  "Manage categories": "Gerir categorias",
  "News categories": "Categorias de notícias",
  "Edit category": "Editar categoria",
- "New category": "Nova categoria"
+ "New category": "Nova categoria",
+ "Align image left": "Alinhar imagem à esquerda",
+ "Align image center": "Alinhar imagem ao centro",
+ "Align image right": "Alinhar imagem à direita",
+ "No alignment": "Sem alinhamento",
+ "Edit alt text": "Editar texto alternativo",
+ "Remove image": "Remover imagem"
 }

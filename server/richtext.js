@@ -7,6 +7,7 @@
  *
  * Allowed:  p h2 h3 h4 blockquote ul ol li hr br strong em u s a[href] img[src,alt]
  *           + text alignment as a class: ta-center | ta-right | ta-justify
+ *           + picture placement as a class on img: img-left | img-center | img-right
  * Dropped (with their content): script style iframe object embed svg math noscript template textarea select …
  * Unknown tags are unwrapped (their text is kept).
  */
@@ -147,7 +148,8 @@ function inline(nodes) {
       case 'hr': break;
       case 'img': {
         const src = cleanSrc(n.attrs.src);
-        if (src) out += `<img src="${escAttr(src)}" alt="${escAttr((n.attrs.alt || '').slice(0, 300))}" loading="lazy">`;
+        const place = /\bimg-(left|center|right)\b/.exec(n.attrs.class || '') || /^(left|center|right)$/i.exec(n.attrs.align || ''); // picture placement set in the editor
+        if (src) out += `<img src="${escAttr(src)}" alt="${escAttr((n.attrs.alt || '').slice(0, 300))}"${place ? ` class="img-${place[1].toLowerCase()}"` : ''} loading="lazy">`;
         break;
       }
       case 'a': {

@@ -464,5 +464,11 @@
  "Manage categories": "Jere kategoria",
  "News categories": "Kategoria notísia",
  "Edit category": "Edita kategoria",
- "New category": "Kategoria foun"
+ "New category": "Kategoria foun",
+ "Align image left": "Alinha imajen ba kuana",
+ "Align image center": "Alinha imajen ba klaran",
+ "Align image right": "Alinha imajen ba loos",
+ "No alignment": "La alinha",
+ "Edit alt text": "Edita testu alternativu",
+ "Remove image": "Hasai imajen"
 }
