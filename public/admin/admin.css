@@ -265,3 +265,10 @@ td.act { white-space: nowrap; text-align: right; display: table-cell; } td.act .
 .rte-area img.img-center { display: block; margin-inline: auto; }
 .rte-area::after { content: ""; display: block; clear: both; }
 .rte-imgbar { position: absolute; z-index: 4; display: flex; align-items: center; gap: 1px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .4); }
+/* day / month / year + 24-hour time entry */
+.dt-row { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem; }
+.dt-row .dt-n { text-align: center; padding: .55rem .35rem; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--text); font: inherit; font-weight: 600; -moz-appearance: textfield; appearance: textfield; }
+.dt-row .dt-n::-webkit-outer-spin-button, .dt-row .dt-n::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.dt-row .dt-n:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 4px rgba(245, 146, 30, .18); }
+.dt-sep { color: var(--muted); font-weight: 700; }
+.dt-gap { width: .7rem; }

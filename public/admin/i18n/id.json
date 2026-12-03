@@ -471,5 +471,11 @@
  "Align image right": "Rata kanan gambar",
  "No alignment": "Tanpa perataan",
  "Edit alt text": "Edit teks alternatif",
- "Remove image": "Hapus gambar"
+ "Remove image": "Hapus gambar",
+ "Enter a valid date and time": "Masukkan tanggal dan jam yang valid",
+ "Day": "Hari",
+ "Month": "Bulan",
+ "Year": "Tahun",
+ "Hour": "Jam",
+ "Minute": "Menit"
 }

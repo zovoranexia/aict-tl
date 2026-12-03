@@ -27,8 +27,12 @@
   const btn = (label, cls, onclick, ic) => h('button', { class: 'btn ' + cls, type: 'button', onclick, ...(!label && ic === 'trash' ? { 'aria-label': 'Delete', title: 'Delete' } : {}) }, ic ? icon(ic) : null, label);
   const pick = (o) => (o && (o.tet || o.pt || o.en || o.id)) || '';
   const loc = (o) => (o && (o[I18N.lang] || pick(o))) || ''; // a name in the dashboard's current language
-  const fmt = (s) => { if (!s) return '—'; const d = new Date(s.replace(' ', 'T') + 'Z'); return isNaN(d) ? s : d.toLocaleString(I18N.locale, { dateStyle: 'medium', timeStyle: 'short' }); };
-  const fmtD = (s) => { if (!s) return '—'; const d = new Date(s.replace(' ', 'T') + 'Z'); return isNaN(d) ? s : d.toLocaleDateString(I18N.locale, { dateStyle: 'medium' }); };
+  // dates are always day/month/year and times 24-hour, whatever the browser's regional settings say
+  const p2 = (n) => String(n).padStart(2, '0');
+  const dmy = (d) => `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()}`;
+  const hm = (d) => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  const fmt = (s) => { if (!s) return '—'; const d = new Date(s.replace(' ', 'T') + 'Z'); return isNaN(d) ? s : `${dmy(d)}, ${hm(d)}`; };
+  const fmtD = (s) => { if (!s) return '—'; const d = new Date(s.replace(' ', 'T') + 'Z'); return isNaN(d) ? s : dmy(d); };
 
   function toast(msg, err = false) {
     const t = h('div', { class: 'toast' + (err ? ' err' : ''), text: msg });
@@ -443,6 +447,34 @@
       })),
     };
   }
+  /* Date + time entry that always reads DD / MM / YYYY and 24-hour HH : mm (the native picker follows the browser's region). */
+  function dateTimeInput() {
+    const mk = (min, max, w, ph, label) => h('input', { type: 'number', class: 'dt-n', min, max, step: 1, inputmode: 'numeric', placeholder: ph, 'aria-label': label, style: `width:${w}` });
+    const D = mk(1, 31, '3.4rem', 'DD', 'Day'), M = mk(1, 12, '3.4rem', 'MM', 'Month'), Y = mk(2000, 2100, '4.8rem', 'YYYY', 'Year'), H = mk(0, 23, '3.4rem', 'HH', 'Hour'), I = mk(0, 59, '3.4rem', 'mm', 'Minute');
+    const sep = (t) => h('span', { class: 'dt-sep', 'aria-hidden': 'true', text: t });
+    const el = h('div', { class: 'dt-row' }, D, sep('/'), M, sep('/'), Y, h('span', { class: 'dt-gap' }), H, sep(':'), I);
+    return {
+      el,
+      set(str) { // 'YYYY-MM-DDTHH:MM' (an empty or unreadable value clears the fields)
+        const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(str || '');
+        [D, M, Y, H, I].forEach((i) => { i.value = ''; });
+        if (m) { Y.value = m[1]; M.value = m[2]; D.value = m[3]; H.value = m[4]; I.value = m[5]; }
+      },
+      value() { // 'YYYY-MM-DDTHH:MM', '' when everything is empty, null when it is not a real date and time
+        const v = [D, M, Y, H, I].map((i) => i.value.trim());
+        if (v.every((x) => !x)) return '';
+        if (v.some((x) => !/^\d+$/.test(x))) return null;
+        const [d, mo, yr, hr, mi] = v.map(Number);
+        const t = new Date(yr, mo - 1, d, hr, mi);
+        if (yr < 2000 || yr > 2100 || hr > 23 || mi > 59 || t.getFullYear() !== yr || t.getMonth() !== mo - 1 || t.getDate() !== d) return null;
+        return `${yr}-${p2(mo)}-${p2(d)}T${p2(hr)}:${p2(mi)}`;
+      },
+    };
+  }
+  function dateTimeField(label, value = '', { required } = {}) {
+    const dt = dateTimeInput(); dt.set(value);
+    return { el: h('div', { class: 'field' }, h('span', { text: label }), dt.el), get() { const v = dt.value(); if (v === null || (required && !v)) throw new Error('Enter a valid date and time'); return v; } };
+  }
   function textField(label, value = '', { type = 'text', required, max, help, name } = {}) {
     const input = h('input', { type, required, maxlength: max, name });
     input.value = value ?? '';
@@ -643,13 +675,12 @@
     let when = utcDate(row?.published_at);
     const whenBox = h('div', { class: 'post-when' });
     const whenPanel = h('div', { class: 'post-when-panel', hidden: true });
-    const whenInput = h('input', { type: 'datetime-local', 'aria-label': 'Publish on' });
-    const p2 = (n) => String(n).padStart(2, '0');
+    const whenInput = dateTimeInput();
     const toLocalInput = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
-    const fmtWhen = (d) => d.toLocaleString(I18N.locale, { dateStyle: 'medium', timeStyle: 'short' });
-    whenPanel.append(whenInput,
+    const fmtWhen = (d) => `${dmy(d)}, ${hm(d)}`;
+    whenPanel.append(whenInput.el,
       h('div', { class: 'post-when-btns' },
-        btn('OK', 'sm primary', () => { const d = new Date(whenInput.value); if (whenInput.value && !Number.isNaN(d.getTime())) { when = d; dirty = true; whenPanel.hidden = true; paint(); } }),
+        btn('OK', 'sm primary', () => { const v = whenInput.value(); if (!v) { toast('Enter a valid date and time', true); return; } when = new Date(v); dirty = true; whenPanel.hidden = true; paint(); }),
         btn('Cancel', 'sm', () => { whenPanel.hidden = true; }),
         btn('Publish immediately', 'sm', () => { when = null; dirty = true; whenPanel.hidden = true; paint(); })));
     const note = h('p', { class: 'muted post-note' });
@@ -663,7 +694,7 @@
       const future = !!when && when > new Date();
       badgeHolder.replaceChildren(row && isScheduled(row) ? badge('Scheduled', 'warn') : badge(row?.status || 'draft', live ? 'ok' : 'warn'));
       const label = live && !future ? 'Published on:' : ((live || pub) && future ? 'Scheduled for:' : 'Publish:');
-      const editBtn = h('button', { type: 'button', class: 'linkbtn', disabled: !canPublish, text: 'Edit', onclick: () => { whenInput.value = toLocalInput(when || new Date()); whenPanel.hidden = !whenPanel.hidden; } });
+      const editBtn = h('button', { type: 'button', class: 'linkbtn', disabled: !canPublish, text: 'Edit', onclick: () => { whenInput.set(toLocalInput(when || new Date())); whenPanel.hidden = !whenPanel.hidden; } });
       whenBox.replaceChildren(h('span', { class: 'post-when-l', text: label }), ' ', when ? h('b', { translate: 'no', text: fmtWhen(when) }) : h('b', { text: 'immediately' }), h('span', { class: 'sp' }), editBtn);
       whenPanel.querySelector('.btn:last-child').hidden = live; // "publish immediately" only makes sense before it is live
       saveBtn.textContent = !pub ? 'Save draft' : (live ? 'Update' : (future ? 'Schedule' : 'Publish'));
@@ -798,7 +829,7 @@
 
 
   // Events (agenda) + registrations
-  const fmtEv = (s) => (s ? s.replace('T', ' ') : '—');
+  const fmtEv = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(s || ''); return m ? `${m[3]}/${m[2]}/${m[1]}, ${m[4]}:${m[5]}` : (s || '—'); };
   resourceView({
     key: 'events', title: 'Events', perm: 'events', sortHint: 'Newest first · times are Dili time (UTC+9)',
     columns: [
@@ -815,8 +846,8 @@
         summary: i18nField('Summary (shown on the card)', row?.summary, { multiline: true, rows: 2 }),
         details: i18nField('Details (blank line = new paragraph; plain text)', row?.details, { multiline: true, rows: 7 }),
         location: textField('Venue', row?.location, { max: 200 }),
-        starts_at: textField('Starts (Dili time)', row?.starts_at, { type: 'datetime-local', required: true }),
-        ends_at: textField('Ends (optional)', row?.ends_at, { type: 'datetime-local' }),
+        starts_at: dateTimeField('Starts (Dili time)', row?.starts_at, { required: true }),
+        ends_at: dateTimeField('Ends (optional)', row?.ends_at),
         image: imageField('Cover image (optional)', row?.image),
         registration_open: checkField('Open for online registration', row ? row.registration_open : false),
         capacity: textField('Capacity', row?.capacity ?? 0, { type: 'number', help: '0 = unlimited. When full, the website shows “Event full”.' }),

@@ -470,5 +470,11 @@
  "Align image right": "Alinha imajen ba loos",
  "No alignment": "La alinha",
  "Edit alt text": "Edita testu alternativu",
- "Remove image": "Hasai imajen"
+ "Remove image": "Hasai imajen",
+ "Enter a valid date and time": "Tau data no oras ne'ebé loos",
+ "Day": "Loron",
+ "Month": "Fulan",
+ "Year": "Tinan",
+ "Hour": "Oras",
+ "Minute": "Minutu"
 }

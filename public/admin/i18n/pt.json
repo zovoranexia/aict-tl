@@ -467,5 +467,11 @@
  "Align image right": "Alinhar imagem à direita",
  "No alignment": "Sem alinhamento",
  "Edit alt text": "Editar texto alternativo",
- "Remove image": "Remover imagem"
+ "Remove image": "Remover imagem",
+ "Enter a valid date and time": "Introduza uma data e hora válidas",
+ "Day": "Dia",
+ "Month": "Mês",
+ "Year": "Ano",
+ "Hour": "Hora",
+ "Minute": "Minuto"
 }
