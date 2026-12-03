@@ -204,5 +204,10 @@
   "post.copy": "Kopia ligasaun",
   "post.copied": "Ligasaun kopia ona",
   "post.more": "Notísia seluk",
-  "post.missing": "Notísia ne'e la hetan."
+  "post.missing": "Notísia ne'e la hetan.",
+
+  "docs.all": "Hotu",
+  "docs.more": "Haree liu",
+  "docs.less": "Hamenus",
+  "docs.updated": "Atualiza iha {0}"
 }

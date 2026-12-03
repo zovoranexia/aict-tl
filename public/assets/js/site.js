@@ -327,18 +327,41 @@
      ========================================================= */
   const DOC_ORDER = ['statute', 'regulation', 'report', 'form', 'other'];
   const fmtSize = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+  let docList = [], docFilter = 'all';
+  function docRow(d) {
+    const desc = L(d.description);
+    const meta = [h('span', { class: 'post-cat', text: t('docs.cat.' + d.category) }), h('span', { text: `${d.ext.toUpperCase()} · ${fmtSize(d.size)}` })];
+    const upd = fmtDate(d.updated_at);
+    if (upd) meta.push(h('span', { text: t('docs.updated', upd) }));
+    const p = desc ? h('p', { class: 'doc-desc', text: desc }) : null;
+    const more = p ? h('button', { type: 'button', class: 'doc-more', hidden: true, text: t('docs.more') }) : null;
+    if (p) more.addEventListener('click', () => { const open = p.classList.toggle('open'); more.textContent = t(open ? 'docs.less' : 'docs.more'); });
+    return h('article', { class: 'doc-row reveal' },
+      h('div', { class: 'doc-ft doc-ft-' + d.ext, 'aria-hidden': 'true' }, h('b', { text: d.ext.toUpperCase() })),
+      h('div', { class: 'doc-main' }, h('h3', { class: 'doc-title', title: L(d.title), text: L(d.title) }), h('div', { class: 'doc-meta' }, meta), p, more),
+      h('a', { class: 'doc-dl', href: d.url, download: '', 'aria-label': `${t('docs.download')}: ${L(d.title)}` }, icon('download'), t('docs.download')));
+  }
   function renderDocuments(list) {
-    const groups = DOC_ORDER.map((cat) => [cat, list.filter((d) => d.category === cat)]).filter(([, items]) => items.length);
-    $('#docGroups').replaceChildren(...groups.map(([cat, items]) => h('div', { class: 'doc-group' },
-      h('h3', { text: t('docs.cat.' + cat) }),
-      h('div', { class: 'doc-list' }, items.map((d) => h('a', { class: 'card doc', href: d.url, download: '' },
-        h('div', { class: 'ico-box' }, icon('file')),
-        h('div', { class: 'doc-t' }, h('b', { text: L(d.title) }), h('small', { text: [d.ext.toUpperCase(), fmtSize(d.size), L(d.description)].filter(Boolean).join(' · ') })),
-        h('span', { class: 'doc-dl' }, icon('download'), t('docs.download'))))))));
+    docList = list;
+    const cats = DOC_ORDER.filter((c) => list.some((d) => d.category === c));
+    if (docFilter !== 'all' && !cats.includes(docFilter)) docFilter = 'all';
+    const count = (c) => (c === 'all' ? list.length : list.filter((d) => d.category === c).length);
+    const chips = cats.length > 1 ? h('div', { class: 'doc-filter', role: 'tablist' }, ['all', ...cats].map((c) => h('button', {
+      type: 'button', role: 'tab', class: 'doc-chip' + (c === docFilter ? ' on' : ''), 'aria-selected': String(c === docFilter), 'data-cat': c,
+    }, c === 'all' ? t('docs.all') : t('docs.cat.' + c), h('span', { class: 'doc-n', text: String(count(c)) })))) : null;
+    const shown = docFilter === 'all' ? list : list.filter((d) => d.category === docFilter);
+    $('#docGroups').replaceChildren(...[chips, h('div', { class: 'doc-rows' }, shown.map(docRow))].filter(Boolean));
     $('#documents').hidden = list.length === 0;
     $('#navDocs').hidden = list.length === 0;
     $('#footDocs').hidden = list.length === 0;
+    // "show more" only where the description is actually cut off
+    requestAnimationFrame(() => $$('.doc-desc').forEach((p) => { const btn = p.nextElementSibling; if (btn) btn.hidden = p.classList.contains('open') ? false : p.scrollHeight <= p.clientHeight + 2; }));
+    initReveal();
   }
+  $('#docGroups').addEventListener('click', (e) => {
+    const chip = e.target.closest('.doc-chip');
+    if (chip) { docFilter = chip.dataset.cat; renderDocuments(docList); }
+  });
 
   /* ---------- Old news links (#news/<slug>) used to open a popup; every article now has its own page: /news/<slug> ---------- */
   function legacyNewsLink() {

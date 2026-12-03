@@ -204,5 +204,10 @@
   "post.copy": "Copy link",
   "post.copied": "Link copied",
   "post.more": "More news",
-  "post.missing": "This article was not found."
+  "post.missing": "This article was not found.",
+
+  "docs.all": "All",
+  "docs.more": "Show more",
+  "docs.less": "Show less",
+  "docs.updated": "Updated {0}"
 }

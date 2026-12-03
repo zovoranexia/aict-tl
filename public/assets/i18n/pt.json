@@ -204,5 +204,10 @@
   "post.copy": "Copiar ligação",
   "post.copied": "Ligação copiada",
   "post.more": "Mais notícias",
-  "post.missing": "Notícia não encontrada."
+  "post.missing": "Notícia não encontrada.",
+
+  "docs.all": "Todos",
+  "docs.more": "Ver mais",
+  "docs.less": "Ver menos",
+  "docs.updated": "Atualizado em {0}"
 }

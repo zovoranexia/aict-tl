@@ -204,5 +204,10 @@
   "post.copy": "Salin tautan",
   "post.copied": "Tautan disalin",
   "post.more": "Berita lainnya",
-  "post.missing": "Berita tidak ditemukan."
+  "post.missing": "Berita tidak ditemukan.",
+
+  "docs.all": "Semua",
+  "docs.more": "Selengkapnya",
+  "docs.less": "Lebih sedikit",
+  "docs.updated": "Diperbarui {0}"
 }
